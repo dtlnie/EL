@@ -20,13 +20,14 @@ import {RecallView} from './components/RecallView';
 import {StudyStage} from './components/StudyStage';
 import {SEED_FORMULAS} from './data/seedFormulas';
 import {SEED_LESSONS} from './data/seedLessons';
+import {SEED_PALACE_HOUSES} from './data/seedPalaceHouses';
 import type {
   AppTab,
   FormulaItem,
   Lesson,
   LessonLanguage,
   MistakeRecord,
-  PalaceSlot,
+  PalaceHouse,
   SentenceMastery,
   SentencePair,
   StudyMode,
@@ -43,7 +44,7 @@ const STORAGE_KEYS = {
   mistakes: 'luyencau_mistakes_v1',
   settings: 'luyencau_settings_v1',
   formulas: 'luyencau_formulas_v1',
-  palaceSlots: 'luyencau_palace_slots_v1',
+  palaceHouses: 'luyencau_palace_houses_v1',
 };
 
 const DEFAULT_SETTINGS: StudySettings = {
@@ -104,9 +105,25 @@ export default function App() {
     return [...missingSeeds, ...updatedSaved];
   });
 
-  const [palaceSlots, setPalaceSlots] = useState<PalaceSlot[]>(() => {
-    const saved = readStorage<PalaceSlot[]>(STORAGE_KEYS.palaceSlots, []);
-    return Array.isArray(saved) ? saved : [];
+  const [palaceHouses, setPalaceHouses] = useState<PalaceHouse[]>(() => {
+    const saved = readStorage<PalaceHouse[]>(STORAGE_KEYS.palaceHouses, []);
+    if (!Array.isArray(saved) || saved.length === 0) return SEED_PALACE_HOUSES;
+    const updatedSaved = saved.map((h) => {
+      if (!h.isBuiltin) return h;
+      const fresh = SEED_PALACE_HOUSES.find((s) => s.id === h.id);
+      if (!fresh) return h;
+      return {
+        ...fresh,
+        slots: fresh.slots.map((fs) => {
+          const prevSlot = h.slots.find((ps) => ps.anchorId === fs.anchorId);
+          return prevSlot ? {...fs, hook: prevSlot.hook, recalled: prevSlot.recalled} : fs;
+        }),
+      };
+    });
+    const missingSeeds = SEED_PALACE_HOUSES.filter(
+      (seed) => !updatedSaved.some((existing) => existing.id === seed.id),
+    );
+    return [...missingSeeds, ...updatedSaved];
   });
 
   const [activeLessonId, setActiveLessonId] = useState<string>(() => {
@@ -158,7 +175,7 @@ export default function App() {
   const latestStateRef = useRef({
     lessons,
     formulas,
-    palaceSlots,
+    palaceHouses,
     activeLessonId,
     masteryMap,
     mistakes,
@@ -167,7 +184,7 @@ export default function App() {
   latestStateRef.current = {
     lessons,
     formulas,
-    palaceSlots,
+    palaceHouses,
     activeLessonId,
     masteryMap,
     mistakes,
@@ -179,7 +196,7 @@ export default function App() {
     try {
       localStorage.setItem(STORAGE_KEYS.lessons, JSON.stringify(state.lessons));
       localStorage.setItem(STORAGE_KEYS.formulas, JSON.stringify(state.formulas));
-      localStorage.setItem(STORAGE_KEYS.palaceSlots, JSON.stringify(state.palaceSlots));
+      localStorage.setItem(STORAGE_KEYS.palaceHouses, JSON.stringify(state.palaceHouses));
       localStorage.setItem(STORAGE_KEYS.activeLessonId, JSON.stringify(state.activeLessonId));
       localStorage.setItem(STORAGE_KEYS.mastery, JSON.stringify(state.masteryMap));
       localStorage.setItem(STORAGE_KEYS.mistakes, JSON.stringify(state.mistakes));
@@ -195,7 +212,16 @@ export default function App() {
     return () => {
       if (saveTimerRef.current) window.clearTimeout(saveTimerRef.current);
     };
-  }, [lessons, formulas, palaceSlots, activeLessonId, masteryMap, mistakes, settings, flushStorage]);
+  }, [
+    lessons,
+    formulas,
+    palaceHouses,
+    activeLessonId,
+    masteryMap,
+    mistakes,
+    settings,
+    flushStorage,
+  ]);
 
   useEffect(() => {
     window.addEventListener('pagehide', flushStorage);
@@ -657,8 +683,8 @@ export default function App() {
           <MemoryPalaceView
             lessons={lessons}
             formulas={formulas}
-            slots={palaceSlots}
-            onSaveSlots={setPalaceSlots}
+            houses={palaceHouses}
+            onSaveHouses={setPalaceHouses}
           />
         )}
 

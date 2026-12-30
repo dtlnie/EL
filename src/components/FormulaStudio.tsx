@@ -88,7 +88,6 @@ export function FormulaStudio({formulas, onAddFormulas, onDeleteFormula}: Formul
   const shuffledTokens = useMemo(() => {
     if (!current) return [];
     const base = current.tokens.map((t, i) => ({text: t, origIdx: i}));
-    // Add 1-2 subtle distractors from other formulas in same subject
     return shuffleArray(base);
   }, [current]);
 
@@ -158,7 +157,11 @@ export function FormulaStudio({formulas, onAddFormulas, onDeleteFormula}: Formul
     }
   }
 
-  async function extractFromPayload(payload: {text?: string; imageBase64?: string; imageMimeType?: string}) {
+  async function extractFromPayload(payload: {
+    text?: string;
+    imageBase64?: string;
+    imageMimeType?: string;
+  }) {
     setImportErr('');
     setImportMsg('');
     setIsExtracting(true);
@@ -173,25 +176,31 @@ export function FormulaStudio({formulas, onAddFormulas, onDeleteFormula}: Formul
       const data = ct.includes('application/json') ? await resp.json() : null;
       if (!resp.ok || !data || !Array.isArray(data.formulas) || data.formulas.length === 0) {
         setImportErr(
-          data?.error || 'Không trích xuất được công thức. Hãy thử dán chữ rõ hơn hoặc chụp ảnh nét hơn.',
+          data?.error ||
+            'Không trích xuất được công thức. Hãy thử dán chữ rõ hơn hoặc chụp ảnh nét hơn.',
         );
         return;
       }
-      const normalized: FormulaItem[] = data.formulas.map((f: Partial<FormulaItem>) => ({
-        id: makeId('f'),
-        subject:
-          f.subject === 'physics' || f.subject === 'chemistry' || f.subject === 'math'
-            ? f.subject
-            : importSubject,
-        topic: (f.topic || 'Đề cương của tôi').trim(),
-        name: (f.name || 'Công thức mới').trim(),
-        formula: (f.formula || '').trim(),
-        tokens: Array.isArray(f.tokens) && f.tokens.length >= 2 ? f.tokens : (f.formula || '').split(/\s+/).filter(Boolean),
-        missingHint: (f.missingHint || 'Ý nghĩa / đơn vị của công thức này?').trim(),
-        missingAnswer: (f.missingAnswer || 'Xem lại đề cương').trim(),
-        scenario: (f.scenario || 'Áp dụng khi giải bài tập cùng dạng').trim(),
-        isBuiltin: false,
-      })).filter((f: FormulaItem) => f.formula.length > 0);
+      const normalized: FormulaItem[] = data.formulas
+        .map((f: Partial<FormulaItem>) => ({
+          id: makeId('f'),
+          subject:
+            f.subject === 'physics' || f.subject === 'chemistry' || f.subject === 'math'
+              ? f.subject
+              : importSubject,
+          topic: (f.topic || 'Đề cương của tôi').trim(),
+          name: (f.name || 'Công thức mới').trim(),
+          formula: (f.formula || '').trim(),
+          tokens:
+            Array.isArray(f.tokens) && f.tokens.length >= 2
+              ? f.tokens
+              : (f.formula || '').split(/\s+/).filter(Boolean),
+          missingHint: (f.missingHint || 'Ý nghĩa / đơn vị của công thức này?').trim(),
+          missingAnswer: (f.missingAnswer || 'Xem lại đề cương').trim(),
+          scenario: (f.scenario || 'Áp dụng khi giải bài tập cùng dạng').trim(),
+          isBuiltin: false,
+        }))
+        .filter((f: FormulaItem) => f.formula.length > 0);
 
       if (normalized.length === 0) {
         setImportErr('Không tìm thấy công thức hợp lệ nào.');
@@ -243,11 +252,12 @@ export function FormulaStudio({formulas, onAddFormulas, onDeleteFormula}: Formul
         </button>
       </div>
 
-      {/* Quick Import Drawer (Text or Photo of exam sheet) */}
       {showImport && (
         <section className="mt-4 rounded-xl border border-line bg-surface p-4 sm:p-5 animate-fade-up">
           <div className="flex items-center justify-between gap-2">
-            <h2 className="text-sm font-semibold text-ink">Nạp công thức từ ảnh đề cương hoặc văn bản</h2>
+            <h2 className="text-sm font-semibold text-ink">
+              Nạp công thức từ ảnh đề cương hoặc văn bản
+            </h2>
             <button
               type="button"
               onClick={() => setShowImport(false)}
@@ -265,7 +275,7 @@ export function FormulaStudio({formulas, onAddFormulas, onDeleteFormula}: Formul
                 onClick={() => setImportSubject(sub)}
                 className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
                   importSubject === sub
-                    ? 'bg-accent-soft text-accent font-semibold'
+                    ? 'bg-accent-soft font-semibold text-accent'
                     : 'bg-surface-subtle text-ink-muted hover:text-ink'
                 }`}
               >
@@ -289,7 +299,11 @@ export function FormulaStudio({formulas, onAddFormulas, onDeleteFormula}: Formul
               onClick={() => extractFromPayload({text: rawText})}
               className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-ink px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-50 whitespace-nowrap"
             >
-              {isExtracting ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Wand2 className="h-3.5 w-3.5" />}
+              {isExtracting ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <Wand2 className="h-3.5 w-3.5" />
+              )}
               Tách từ văn bản
             </button>
 
@@ -316,16 +330,17 @@ export function FormulaStudio({formulas, onAddFormulas, onDeleteFormula}: Formul
         </section>
       )}
 
-      {/* Filter & Mode bar */}
       <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="no-scrollbar flex overflow-x-auto gap-1 rounded-lg bg-surface-subtle p-1">
+        <div className="no-scrollbar flex gap-1 overflow-x-auto rounded-lg bg-surface-subtle p-1">
           {(['all', 'math', 'physics', 'chemistry'] as const).map((sub) => (
             <button
               key={sub}
               type="button"
               onClick={() => setSubjectFilter(sub)}
               className={`min-h-[36px] rounded-md px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
-                subjectFilter === sub ? 'bg-surface text-ink shadow-xs' : 'text-ink-muted hover:text-ink'
+                subjectFilter === sub
+                  ? 'bg-surface text-ink shadow-xs'
+                  : 'text-ink-muted hover:text-ink'
               }`}
             >
               {SUBJECT_LABEL[sub]}
@@ -333,7 +348,7 @@ export function FormulaStudio({formulas, onAddFormulas, onDeleteFormula}: Formul
           ))}
         </div>
 
-        <div className="no-scrollbar flex overflow-x-auto gap-1 rounded-lg bg-surface-subtle p-1">
+        <div className="no-scrollbar flex gap-1 overflow-x-auto rounded-lg bg-surface-subtle p-1">
           {[
             {id: 'assemble' as FormulaMode, label: '1. Ghép mảnh'},
             {id: 'missing' as FormulaMode, label: '2. Biến & đơn vị'},
@@ -353,7 +368,6 @@ export function FormulaStudio({formulas, onAddFormulas, onDeleteFormula}: Formul
         </div>
       </div>
 
-      {/* Main Interactive Card */}
       {current ? (
         <section
           className={`mt-5 rounded-2xl border bg-surface p-5 sm:p-7 ${
@@ -388,12 +402,10 @@ export function FormulaStudio({formulas, onAddFormulas, onDeleteFormula}: Formul
 
           <h2 className="mt-2 text-lg font-semibold text-ink sm:text-xl">{current.name}</h2>
 
-          {/* Mode 1: Assemble pieces */}
           {mode === 'assemble' && (
             <div className="mt-4">
               <p className="text-sm text-ink-muted">Dạng bài: {current.scenario}</p>
 
-              {/* Built formula slot */}
               <div className="mt-4 flex min-h-[72px] flex-wrap items-center gap-2 rounded-xl border border-line bg-canvas px-4 py-3">
                 {pickedIndices.length === 0 ? (
                   <span className="text-sm text-ink-subtle">
@@ -411,7 +423,6 @@ export function FormulaStudio({formulas, onAddFormulas, onDeleteFormula}: Formul
                 )}
               </div>
 
-              {/* Token bank */}
               <div className="mt-4 flex flex-wrap gap-2">
                 {shuffledTokens.map((tok, bankIdx) => {
                   const used = pickedIndices.includes(bankIdx);
@@ -441,7 +452,6 @@ export function FormulaStudio({formulas, onAddFormulas, onDeleteFormula}: Formul
             </div>
           )}
 
-          {/* Mode 2: Missing variable / unit / condition */}
           {mode === 'missing' && (
             <div className="mt-4">
               <div className="rounded-xl border border-line bg-canvas px-4 py-5 text-center font-mono text-2xl font-semibold text-ink sm:text-3xl">
@@ -475,7 +485,6 @@ export function FormulaStudio({formulas, onAddFormulas, onDeleteFormula}: Formul
             </div>
           )}
 
-          {/* Mode 3: Scenario -> Pick formula */}
           {mode === 'scenario' && (
             <div className="mt-4">
               <div className="rounded-xl border border-line bg-canvas px-4 py-4">

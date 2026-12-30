@@ -98,6 +98,16 @@ export interface PalaceSlot {
   recalled?: boolean;
 }
 
+export type PalaceTheme = 'bedroom' | 'living' | 'library';
+
+export interface PalaceHouse {
+  id: string;
+  name: string;
+  theme: PalaceTheme;
+  slots: PalaceSlot[];
+  isBuiltin?: boolean;
+}
+
 export interface RecallEvaluation {
   score: number;
   summary: string;

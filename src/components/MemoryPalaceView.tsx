@@ -7,13 +7,17 @@ import {
   Eye,
   EyeOff,
   Loader2,
+  Plus,
   RotateCcw,
+  Trash2,
   Wand2,
   X,
 } from 'lucide-react';
-import roomIllustration from '../assets/images/memory_palace_bedroom_1798632071871.jpg';
-import type {FormulaItem, Lesson, PalaceSlot} from '../types';
-import {smartSplitText} from '../utils/text';
+import bedroomImg from '../assets/images/memory_palace_bedroom_1798632071871.jpg';
+import libraryImg from '../assets/images/memory_palace_library_1798642779983.jpg';
+import livingImg from '../assets/images/memory_palace_living_1798642778068.jpg';
+import type {FormulaItem, Lesson, PalaceHouse, PalaceSlot, PalaceTheme} from '../types';
+import {makeId, smartSplitText} from '../utils/text';
 
 interface RoomAnchor {
   id: string;
@@ -28,33 +32,82 @@ interface RoomAnchor {
 const ROOM_W = 600;
 const ROOM_H = 450;
 
-const ROOM_ANCHORS: RoomAnchor[] = [
-  {id: 'door', order: 1, name: 'Cửa ra vào', x: 135, y: 380, labelOffsetY: -33, labelWidth: 74},
-  {id: 'shoes', order: 2, name: 'Giá giày', x: 111, y: 236, labelOffsetY: 33, labelWidth: 62},
-  {id: 'bookshelf', order: 3, name: 'Kệ sách', x: 102, y: 122, labelOffsetY: 33, labelWidth: 60},
-  {id: 'chair', order: 4, name: 'Ghế đọc', x: 219, y: 119, labelOffsetY: 33, labelWidth: 62},
-  {id: 'desk', order: 5, name: 'Bàn học', x: 330, y: 113, labelOffsetY: 35, labelWidth: 60},
-  {id: 'lamp', order: 6, name: 'Đèn bàn', x: 426, y: 97, labelOffsetY: 33, labelWidth: 62},
-  {id: 'window', order: 7, name: 'Cửa sổ', x: 519, y: 212, labelOffsetY: 33, labelWidth: 56},
-  {id: 'bed', order: 8, name: 'Giường ngủ', x: 450, y: 295, labelOffsetY: 33, labelWidth: 76},
-  {id: 'wardrobe', order: 9, name: 'Tủ quần áo', x: 336, y: 369, labelOffsetY: -33, labelWidth: 74},
-  {id: 'clock', order: 10, name: 'Đồng hồ', x: 231, y: 387, labelOffsetY: -33, labelWidth: 62},
-];
+const THEME_CONFIG: Record<
+  PalaceTheme,
+  {label: string; image: string; anchors: RoomAnchor[]}
+> = {
+  bedroom: {
+    label: 'Phòng học',
+    image: bedroomImg,
+    anchors: [
+      {id: 'door', order: 1, name: 'Cửa ra vào', x: 135, y: 380, labelOffsetY: -33, labelWidth: 74},
+      {id: 'shoes', order: 2, name: 'Giá giày', x: 111, y: 236, labelOffsetY: 33, labelWidth: 62},
+      {id: 'bookshelf', order: 3, name: 'Kệ sách', x: 102, y: 122, labelOffsetY: 33, labelWidth: 60},
+      {id: 'chair', order: 4, name: 'Ghế đọc', x: 219, y: 119, labelOffsetY: 33, labelWidth: 62},
+      {id: 'desk', order: 5, name: 'Bàn học', x: 330, y: 113, labelOffsetY: 35, labelWidth: 60},
+      {id: 'lamp', order: 6, name: 'Đèn bàn', x: 426, y: 97, labelOffsetY: 33, labelWidth: 62},
+      {id: 'window', order: 7, name: 'Cửa sổ', x: 519, y: 212, labelOffsetY: 33, labelWidth: 56},
+      {id: 'bed', order: 8, name: 'Giường ngủ', x: 450, y: 295, labelOffsetY: 33, labelWidth: 76},
+      {id: 'wardrobe', order: 9, name: 'Tủ quần áo', x: 336, y: 369, labelOffsetY: -33, labelWidth: 74},
+      {id: 'clock', order: 10, name: 'Đồng hồ', x: 231, y: 387, labelOffsetY: -33, labelWidth: 62},
+    ],
+  },
+  living: {
+    label: 'Phòng khách',
+    image: livingImg,
+    anchors: [
+      {id: 'lv_door', order: 1, name: 'Cửa chính', x: 135, y: 378, labelOffsetY: -32, labelWidth: 66},
+      {id: 'lv_plant', order: 2, name: 'Chậu cây', x: 105, y: 262, labelOffsetY: 34, labelWidth: 62},
+      {id: 'lv_tv', order: 3, name: 'Kệ tivi', x: 120, y: 180, labelOffsetY: -32, labelWidth: 52},
+      {id: 'lv_painting', order: 4, name: 'Tranh tường', x: 184, y: 84, labelOffsetY: 34, labelWidth: 78},
+      {id: 'lv_sofa', order: 5, name: 'Ghế sofa', x: 318, y: 148, labelOffsetY: 36, labelWidth: 60},
+      {id: 'lv_teatable', order: 6, name: 'Bàn trà nhỏ', x: 424, y: 148, labelOffsetY: 34, labelWidth: 72},
+      {id: 'lv_window', order: 7, name: 'Cửa sổ', x: 506, y: 224, labelOffsetY: 34, labelWidth: 56},
+      {id: 'lv_armchair', order: 8, name: 'Ghế bành', x: 458, y: 334, labelOffsetY: -32, labelWidth: 64},
+      {id: 'lv_cabinet', order: 9, name: 'Tủ trưng bày', x: 330, y: 360, labelOffsetY: -32, labelWidth: 78},
+      {id: 'lv_fan', order: 10, name: 'Quạt đứng', x: 240, y: 342, labelOffsetY: -32, labelWidth: 68},
+    ],
+  },
+  library: {
+    label: 'Thư viện',
+    image: libraryImg,
+    anchors: [
+      {id: 'lb_door', order: 1, name: 'Cửa vòm', x: 136, y: 378, labelOffsetY: -32, labelWidth: 60},
+      {id: 'lb_globe', order: 2, name: 'Quả địa cầu', x: 112, y: 228, labelOffsetY: 34, labelWidth: 78},
+      {id: 'lb_bookcase', order: 3, name: 'Tủ sách lớn', x: 128, y: 88, labelOffsetY: 34, labelWidth: 70},
+      {id: 'lb_poster', order: 4, name: 'Tranh lá', x: 218, y: 74, labelOffsetY: 34, labelWidth: 60},
+      {id: 'lb_table', order: 5, name: 'Bàn đọc', x: 330, y: 112, labelOffsetY: 34, labelWidth: 60},
+      {id: 'lb_lamp', order: 6, name: 'Đèn đồng', x: 438, y: 108, labelOffsetY: 34, labelWidth: 64},
+      {id: 'lb_window', order: 7, name: 'Cửa sổ vườn', x: 516, y: 212, labelOffsetY: 34, labelWidth: 76},
+      {id: 'lb_bench', order: 8, name: 'Ghế xanh', x: 454, y: 356, labelOffsetY: -32, labelWidth: 62},
+      {id: 'lb_tea', order: 9, name: 'Bàn trà', x: 354, y: 356, labelOffsetY: -32, labelWidth: 56},
+      {id: 'lb_board', order: 10, name: 'Bảng ghim', x: 238, y: 368, labelOffsetY: -32, labelWidth: 68},
+    ],
+  },
+};
+
+const THEME_CYCLE: PalaceTheme[] = ['bedroom', 'living', 'library'];
 
 interface MemoryPalaceViewProps {
   lessons: Lesson[];
   formulas: FormulaItem[];
-  slots: PalaceSlot[];
-  onSaveSlots: (slots: PalaceSlot[]) => void;
+  houses: PalaceHouse[];
+  onSaveHouses: (houses: PalaceHouse[]) => void;
 }
 
 export function MemoryPalaceView({
   lessons,
   formulas,
-  slots,
-  onSaveSlots,
+  houses,
+  onSaveHouses,
 }: MemoryPalaceViewProps) {
-  const [selectedAnchorId, setSelectedAnchorId] = useState<string>(ROOM_ANCHORS[0].id);
+  const [activeHouseId, setActiveHouseId] = useState<string>(houses[0]?.id ?? '');
+  const activeHouse = houses.find((h) => h.id === activeHouseId) ?? houses[0];
+  const themeCfg = THEME_CONFIG[activeHouse?.theme ?? 'bedroom'];
+  const anchors = themeCfg.anchors;
+  const slots = activeHouse?.slots ?? [];
+
+  const [selectedAnchorId, setSelectedAnchorId] = useState<string>(anchors[0].id);
   const [quizMode, setQuizMode] = useState(false);
   const [revealedIds, setRevealedIds] = useState<string[]>([]);
   const [swapSourceId, setSwapSourceId] = useState<string | null>(null);
@@ -62,7 +115,7 @@ export function MemoryPalaceView({
   const [quickText, setQuickText] = useState('');
   const [isGeneratingHooks, setIsGeneratingHooks] = useState(false);
   const [statusMsg, setStatusMsg] = useState('');
-  const [imgFailed, setImgFailed] = useState(false);
+  const [imgFailedMap, setImgFailedMap] = useState<Record<string, boolean>>({});
 
   const slotMap = useMemo(() => {
     const map: Record<string, PalaceSlot> = {};
@@ -72,30 +125,104 @@ export function MemoryPalaceView({
 
   const activeIndex = Math.max(
     0,
-    ROOM_ANCHORS.findIndex((a) => a.id === selectedAnchorId),
+    anchors.findIndex((a) => a.id === selectedAnchorId),
   );
-  const activeAnchor = ROOM_ANCHORS[activeIndex];
+  const activeAnchor = anchors[activeIndex] ?? anchors[0];
   const activeSlot = slotMap[activeAnchor.id];
 
   const filledCount = slots.filter((s) => s.text.trim()).length;
   const recalledCount = slots.filter((s) => s.recalled).length;
+  const imgFailed = Boolean(imgFailedMap[activeHouse?.theme ?? 'bedroom']);
 
-  function placeItemsIntoRoom(rawItems: {text: string; cue?: string}[]) {
-    const next: PalaceSlot[] = rawItems.slice(0, ROOM_ANCHORS.length).map((item, i) => ({
-      anchorId: ROOM_ANCHORS[i].id,
-      text: item.text.trim(),
-      cue: item.cue?.trim(),
-      hook: undefined,
-      recalled: false,
-    }));
-    onSaveSlots(next);
-    setSelectedAnchorId(ROOM_ANCHORS[0].id);
+  function updateActiveHouseSlots(nextSlots: PalaceSlot[]) {
+    if (!activeHouse) return;
+    onSaveHouses(houses.map((h) => (h.id === activeHouse.id ? {...h, slots: nextSlots} : h)));
+  }
+
+  function handleSelectHouse(house: PalaceHouse) {
+    setActiveHouseId(house.id);
+    const nextAnchors = THEME_CONFIG[house.theme].anchors;
+    setSelectedAnchorId(nextAnchors[0].id);
     setRevealedIds([]);
-    setQuizMode(false);
+    setSwapSourceId(null);
+    setStatusMsg('');
+  }
+
+  function handleAddEmptyHouse() {
+    const nextNum = houses.length + 1;
+    const nextTheme = THEME_CYCLE[(nextNum - 1) % THEME_CYCLE.length];
+    const newHouse: PalaceHouse = {
+      id: makeId('house'),
+      name: `Nhà ${nextNum} · ${THEME_CONFIG[nextTheme].label}`,
+      theme: nextTheme,
+      slots: [],
+      isBuiltin: false,
+    };
+    onSaveHouses([...houses, newHouse]);
+    handleSelectHouse(newHouse);
+    setStatusMsg(`Đã tạo thêm "${newHouse.name}". Bạn có thể chọn bài để tự xếp vào!`);
+  }
+
+  function handleDeleteHouse(id: string) {
+    const target = houses.find((h) => h.id === id);
+    if (!target || target.isBuiltin || houses.length <= 1) return;
+    const remaining = houses.filter((h) => h.id !== id);
+    onSaveHouses(remaining);
+    if (activeHouse?.id === id) {
+      handleSelectHouse(remaining[0]);
+    }
+  }
+
+  /**
+   * Smart auto-place: if content has <= 10 items, fill the current house.
+   * If > 10 items, split automatically across multiple houses (10 items each) so nothing is dropped!
+   */
+  function placeItemsIntoHouses(rawItems: {text: string; cue?: string}[], baseTitle: string) {
+    if (rawItems.length === 0) return;
+
+    if (rawItems.length <= 10 && activeHouse) {
+      const next: PalaceSlot[] = rawItems.map((item, i) => ({
+        anchorId: anchors[i].id,
+        text: item.text.trim(),
+        cue: item.cue?.trim(),
+        hook: undefined,
+        recalled: false,
+      }));
+      updateActiveHouseSlots(next);
+      setSelectedAnchorId(anchors[0].id);
+      setRevealedIds([]);
+      setQuizMode(false);
+      setStatusMsg(
+        `Đã tự xếp ${next.length} ý vào "${activeHouse.name}". Bấm "Tạo mẹo liên tưởng" để gắn hình ảnh vui!`,
+      );
+      return;
+    }
+
+    // Automatically chunk into houses of 10
+    const createdHouses: PalaceHouse[] = [];
+    const totalParts = Math.ceil(rawItems.length / 10);
+    for (let part = 0; part < totalParts; part++) {
+      const chunk = rawItems.slice(part * 10, part * 10 + 10);
+      const theme = THEME_CYCLE[part % THEME_CYCLE.length];
+      const partAnchors = THEME_CONFIG[theme].anchors;
+      createdHouses.push({
+        id: makeId('house'),
+        name: `${baseTitle} (${part + 1}/${totalParts})`,
+        theme,
+        isBuiltin: false,
+        slots: chunk.map((item, i) => ({
+          anchorId: partAnchors[i].id,
+          text: item.text.trim(),
+          cue: item.cue?.trim(),
+          recalled: false,
+        })),
+      });
+    }
+    onSaveHouses([...houses, ...createdHouses]);
+    handleSelectHouse(createdHouses[0]);
     setStatusMsg(
-      `Đã tự xếp ${next.length} ý vào căn phòng. Chạm "Tạo mẹo liên tưởng" nếu muốn gợi ý hình ảnh vui!`,
+      `Nội dung có ${rawItems.length} ý nên đã tự chia nhỏ thành ${createdHouses.length} ngôi nhà mới (mỗi nhà tối đa 10 đồ vật)!`,
     );
-    return next;
   }
 
   function handleAutoPlaceFromSource() {
@@ -106,28 +233,33 @@ export function MemoryPalaceView({
         .filter(Boolean);
       const chunks = lines.length >= 2 ? lines : smartSplitText(quickText, 'sentence');
       if (chunks.length === 0) return;
-      placeItemsIntoRoom(chunks.map((c) => ({text: c})));
+      placeItemsIntoHouses(
+        chunks.map((c) => ({text: c})),
+        'Ghi chú mới',
+      );
       setQuickText('');
       return;
     }
 
     if (sourceId === 'formulas') {
-      placeItemsIntoRoom(
-        formulas.slice(0, 10).map((f) => ({
+      placeItemsIntoHouses(
+        formulas.map((f) => ({
           text: `${f.name}: ${f.formula}`,
           cue: f.missingHint,
         })),
+        'Công thức 11',
       );
       return;
     }
 
     const foundLesson = lessons.find((l) => l.id === sourceId);
     if (!foundLesson) return;
-    placeItemsIntoRoom(
-      foundLesson.sentences.slice(0, 10).map((s) => ({
+    placeItemsIntoHouses(
+      foundLesson.sentences.map((s) => ({
         text: s.english,
         cue: s.vietnamese,
       })),
+      foundLesson.title.split('—')[0].trim() || foundLesson.title.slice(0, 18),
     );
   }
 
@@ -138,7 +270,7 @@ export function MemoryPalaceView({
     setStatusMsg('');
     try {
       const payload = filled.map((s) => {
-        const anchor = ROOM_ANCHORS.find((a) => a.id === s.anchorId);
+        const anchor = anchors.find((a) => a.id === s.anchorId);
         return {anchorName: anchor?.name ?? s.anchorId, text: s.text};
       });
       const resp = await fetch('/api/palace-hooks', {
@@ -161,8 +293,8 @@ export function MemoryPalaceView({
           next[slotIndex] = {...next[slotIndex], hook: h.hook.trim()};
         }
       }
-      onSaveSlots(next);
-      setStatusMsg('Đã gắn hình ảnh liên tưởng hài hước cho từng đồ vật trong phòng!');
+      updateActiveHouseSlots(next);
+      setStatusMsg('Đã gắn hình ảnh liên tưởng hài hước cho từng đồ vật trong căn nhà này!');
     } catch {
       setStatusMsg('Không kết nối được máy chủ để tạo gợi ý liên tưởng.');
     } finally {
@@ -178,7 +310,7 @@ export function MemoryPalaceView({
       const next = [...rest];
       if (a) next.push({...a, anchorId});
       if (b) next.push({...b, anchorId: swapSourceId});
-      onSaveSlots(next);
+      updateActiveHouseSlots(next);
       setSwapSourceId(null);
       setSelectedAnchorId(anchorId);
       setStatusMsg('Đã đổi chỗ 2 vị trí đồ vật!');
@@ -188,16 +320,16 @@ export function MemoryPalaceView({
   }
 
   function stepAnchor(delta: number) {
-    const nextIdx = (activeIndex + delta + ROOM_ANCHORS.length) % ROOM_ANCHORS.length;
-    setSelectedAnchorId(ROOM_ANCHORS[nextIdx].id);
+    const nextIdx = (activeIndex + delta + anchors.length) % anchors.length;
+    setSelectedAnchorId(anchors[nextIdx].id);
   }
 
   function markRecalled(anchorId: string, recalled: boolean) {
     const next = slots.map((s) => (s.anchorId === anchorId ? {...s, recalled} : s));
-    onSaveSlots(next);
-    const currIdx = ROOM_ANCHORS.findIndex((a) => a.id === anchorId);
-    for (let step = 1; step <= ROOM_ANCHORS.length; step++) {
-      const nextAnchor = ROOM_ANCHORS[(currIdx + step) % ROOM_ANCHORS.length];
+    updateActiveHouseSlots(next);
+    const currIdx = anchors.findIndex((a) => a.id === anchorId);
+    for (let step = 1; step <= anchors.length; step++) {
+      const nextAnchor = anchors[(currIdx + step) % anchors.length];
       if (slotMap[nextAnchor.id]?.text) {
         setSelectedAnchorId(nextAnchor.id);
         break;
@@ -207,12 +339,11 @@ export function MemoryPalaceView({
 
   const isCurrentRevealed = !quizMode || revealedIds.includes(activeAnchor.id);
 
-  // Polyline path connecting populated anchors in order
-  const pathPoints = ROOM_ANCHORS.filter((a) => slotMap[a.id]?.text)
+  const pathPoints = anchors
+    .filter((a) => slotMap[a.id]?.text)
     .map((a) => `${a.x},${a.y}`)
     .join(' ');
 
-  // Safe clamped zoom viewBox for the selected furniture close-up preview
   const zoomW = 200;
   const zoomH = 110;
   const zoomX = Math.max(0, Math.min(ROOM_W - zoomW, activeAnchor.x - zoomW / 2));
@@ -223,10 +354,10 @@ export function MemoryPalaceView({
       <div className="flex flex-wrap items-end justify-between gap-3 border-b border-line pb-4">
         <div>
           <h1 className="text-xl font-semibold tracking-tight text-ink sm:text-2xl">
-            Cung điện trí nhớ (Phòng học minh họa)
+            Cung điện trí nhớ ({houses.length} ngôi nhà)
           </h1>
           <p className="mt-1 text-xs text-ink-muted sm:text-sm">
-            Không cần tự tưởng tượng hay tự gõ lại — chọn bài có sẵn để tự xếp vào 10 đồ vật trong phòng rồi chạm từng món để ôn lại.
+            Đã chia sẵn trọn bộ <strong>Sinh học 11</strong> thành 3 căn nhà dễ nhớ (Phòng học · Phòng khách · Thư viện). Bài dài hơn 10 ý sẽ tự động tạo thêm nhà mới.
           </p>
         </div>
 
@@ -255,6 +386,56 @@ export function MemoryPalaceView({
         </div>
       </div>
 
+      {/* Multi-House Switcher */}
+      <div className="mt-4 flex flex-wrap items-center gap-2">
+        {houses.map((h) => {
+          const isAct = h.id === activeHouse?.id;
+          const done = h.slots.filter((s) => s.recalled).length;
+          const total = h.slots.filter((s) => s.text.trim()).length;
+          return (
+            <div key={h.id} className="inline-flex items-center">
+              <button
+                type="button"
+                onClick={() => handleSelectHouse(h)}
+                className={`inline-flex min-h-[40px] items-center gap-2 rounded-lg border px-3.5 py-2 text-xs font-semibold transition-colors whitespace-nowrap ${
+                  isAct
+                    ? 'border-accent bg-accent text-white'
+                    : 'border-line bg-surface text-ink hover:border-accent hover:text-accent'
+                }`}
+              >
+                <span className="max-w-[200px] truncate">{h.name}</span>
+                <span
+                  className={`font-mono text-[11px] tabular-nums ${
+                    isAct ? 'text-white/85' : 'text-ink-subtle'
+                  }`}
+                >
+                  {done}/{total}
+                </span>
+              </button>
+              {!h.isBuiltin && houses.length > 1 && (
+                <button
+                  type="button"
+                  onClick={() => handleDeleteHouse(h.id)}
+                  title="Xóa nhà này"
+                  className="ml-1 flex h-8 w-8 items-center justify-center rounded-md text-ink-subtle hover:bg-err-soft hover:text-err"
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                </button>
+              )}
+            </div>
+          );
+        })}
+
+        <button
+          type="button"
+          onClick={handleAddEmptyHouse}
+          className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-dashed border-line-strong bg-surface px-3.5 py-2 text-xs font-semibold text-ink-muted hover:border-accent hover:text-accent whitespace-nowrap"
+        >
+          <Plus className="h-3.5 w-3.5" />
+          Thêm nhà mới
+        </button>
+      </div>
+
       {/* Zero-retyping Auto-Populate bar */}
       <section className="mt-4 rounded-xl border border-line bg-surface p-4">
         <div className="flex flex-col gap-2.5 md:flex-row md:items-center">
@@ -264,11 +445,12 @@ export function MemoryPalaceView({
             onChange={(e) => setSourceId(e.target.value)}
             className="min-h-[42px] flex-1 rounded-lg border border-line bg-canvas px-3 text-sm text-ink focus:border-accent focus:outline-none"
           >
-            <option value="formulas">Kho công thức Toán · Lý · Hóa 11 (10 mục đầu)</option>
+            <option value="formulas">Kho công thức Toán · Lý · Hóa 11 ({formulas.length} mục)</option>
             {lessons.map((l) => (
               <option key={l.id} value={l.id}>
                 {l.language === 'vi' ? '[VI] ' : '[EN] '}
-                {l.title} ({Math.min(l.sentences.length, 10)} ý)
+                {l.title} ({l.sentences.length} ý
+                {l.sentences.length > 10 ? ` → tự chia ${Math.ceil(l.sentences.length / 10)} nhà` : ''})
               </option>
             ))}
           </select>
@@ -278,7 +460,7 @@ export function MemoryPalaceView({
             onClick={handleAutoPlaceFromSource}
             className="min-h-[42px] rounded-lg bg-accent px-4 py-2 text-xs font-semibold text-white hover:bg-accent-hover whitespace-nowrap shrink-0"
           >
-            Tự xếp vào phòng
+            Tự xếp vào nhà
           </button>
 
           <button
@@ -300,7 +482,7 @@ export function MemoryPalaceView({
           type="text"
           value={quickText}
           onChange={(e) => setQuickText(e.target.value)}
-          placeholder="Hoặc dán nhanh 1 đoạn ghi chú (bỏ trống nếu muốn lấy từ bài đã chọn ở trên)..."
+          placeholder="Hoặc dán nhanh 1 đoạn dài (bỏ trống nếu lấy từ bài đã chọn; quá 10 ý sẽ tự tạo thêm nhà mới)..."
           className="mt-2.5 min-h-[40px] w-full rounded-lg border border-line bg-canvas px-3 text-base text-ink placeholder:text-xs placeholder:text-ink-subtle focus:border-accent focus:bg-surface focus:outline-none"
         />
 
@@ -309,10 +491,11 @@ export function MemoryPalaceView({
 
       {/* Main Illustrated Room Map + Active Anchor Card */}
       <div className="mt-5 grid gap-5 lg:grid-cols-12 lg:items-start">
-        {/* Illustrated Room Map */}
         <div className="rounded-2xl border border-line bg-surface p-3 sm:p-4 lg:col-span-7">
           <div className="mb-2 flex items-center justify-between text-xs text-ink-subtle tabular-nums">
-            <span>Phòng học của bạn (chạm từng số để đi vòng quanh phòng)</span>
+            <span>
+              {themeCfg.label} · {activeHouse?.name}
+            </span>
             <span>
               Đã nhớ {recalledCount}/{filledCount} điểm
             </span>
@@ -322,26 +505,43 @@ export function MemoryPalaceView({
             viewBox={`0 0 ${ROOM_W} ${ROOM_H}`}
             className="h-auto w-full overflow-hidden rounded-xl border border-line bg-[#f8fafc] touch-manipulation"
             role="img"
-            aria-label="Minh họa phòng học cung điện trí nhớ gồm 10 đồ vật"
+            aria-label={`Minh họa ${themeCfg.label} cung điện trí nhớ gồm 10 đồ vật`}
           >
-            {/* Preload fallback geometric room behind illustration */}
-            <rect x="24" y="24" width="552" height="402" rx="18" fill="#f8fafc" stroke="#cbd5e1" strokeWidth="4" />
-            <rect x="200" y="168" width="200" height="114" rx="10" fill="#ffffff" stroke="#e2e8f0" strokeWidth="2" />
+            <rect
+              x="24"
+              y="24"
+              width="552"
+              height="402"
+              rx="18"
+              fill="#f8fafc"
+              stroke="#cbd5e1"
+              strokeWidth="4"
+            />
+            <rect
+              x="200"
+              y="168"
+              width="200"
+              height="114"
+              rx="10"
+              fill="#ffffff"
+              stroke="#e2e8f0"
+              strokeWidth="2"
+            />
 
-            {/* High-resolution illustrated bedroom background */}
             {!imgFailed && (
               <image
-                href={roomIllustration}
+                href={themeCfg.image}
                 x="0"
                 y="0"
                 width={ROOM_W}
                 height={ROOM_H}
                 preserveAspectRatio="xMidYMid slice"
-                onError={() => setImgFailed(true)}
+                onError={() =>
+                  setImgFailedMap((prev) => ({...prev, [activeHouse?.theme ?? 'bedroom']: true}))
+                }
               />
             )}
 
-            {/* Memory route dotted path */}
             {pathPoints && (
               <polyline
                 points={pathPoints}
@@ -355,8 +555,7 @@ export function MemoryPalaceView({
               />
             )}
 
-            {/* Interactive Anchor Pins */}
-            {ROOM_ANCHORS.map((anchor) => {
+            {anchors.map((anchor) => {
               const slot = slotMap[anchor.id];
               const isSelected = anchor.id === selectedAnchorId;
               const isSwapSource = anchor.id === swapSourceId;
@@ -390,7 +589,6 @@ export function MemoryPalaceView({
                   onClick={() => handleAnchorTap(anchor.id)}
                   style={{cursor: 'pointer'}}
                 >
-                  {/* Soft focus halo when selected */}
                   {isSelected && (
                     <circle
                       cx={anchor.x}
@@ -420,7 +618,6 @@ export function MemoryPalaceView({
                     {String(anchor.order).padStart(2, '0')}
                   </text>
 
-                  {/* High-contrast label plate for readability over artwork */}
                   <rect
                     x={anchor.x - anchor.labelWidth / 2}
                     y={labelY - 10}
@@ -447,7 +644,6 @@ export function MemoryPalaceView({
             })}
           </svg>
 
-          {/* Quick walk navigation row */}
           <div className="mt-3 flex items-center justify-between gap-2">
             <button
               type="button"
@@ -471,9 +667,8 @@ export function MemoryPalaceView({
           </div>
         </div>
 
-        {/* Active Anchor Detail Card with Zoomed Illustration Preview */}
+        {/* Active Anchor Detail Card */}
         <section className="overflow-hidden rounded-2xl border border-line bg-surface lg:col-span-5">
-          {/* Cropped zoomed-in view of the exact furniture object */}
           {!imgFailed && (
             <div className="relative border-b border-line bg-canvas">
               <svg
@@ -482,7 +677,7 @@ export function MemoryPalaceView({
                 aria-hidden="true"
               >
                 <image
-                  href={roomIllustration}
+                  href={themeCfg.image}
                   x="0"
                   y="0"
                   width={ROOM_W}
@@ -501,7 +696,7 @@ export function MemoryPalaceView({
               </svg>
               <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950/65 via-slate-950/20 to-transparent px-4 pb-2.5 pt-8">
                 <div className="text-[11px] font-medium text-white/90 tabular-nums">
-                  Điểm {String(activeAnchor.order).padStart(2, '0')} / 10
+                  {themeCfg.label} · Điểm {String(activeAnchor.order).padStart(2, '0')} / 10
                 </div>
                 <h2 className="text-lg font-semibold leading-tight text-white">
                   {activeAnchor.name}
@@ -539,7 +734,7 @@ export function MemoryPalaceView({
                 {filledCount > 0 && (
                   <button
                     type="button"
-                    onClick={() => onSaveSlots(slots.map((s) => ({...s, recalled: false})))}
+                    onClick={() => updateActiveHouseSlots(slots.map((s) => ({...s, recalled: false})))}
                     title="Đặt lại trạng thái nhớ"
                     className="flex min-h-[34px] min-w-[34px] items-center justify-center rounded-md border border-line text-ink-muted hover:text-ink"
                   >
@@ -551,8 +746,8 @@ export function MemoryPalaceView({
 
             {!activeSlot?.text ? (
               <p className="mt-4 rounded-xl border border-line bg-canvas p-4 text-sm text-ink-muted">
-                Vị trí này chưa có kiến thức. Hãy chọn một bài ở phía trên và bấm{' '}
-                <strong>Tự xếp vào phòng</strong>.
+                Vị trí này chưa có kiến thức. Chọn một bài ở trên và bấm{' '}
+                <strong>Tự xếp vào nhà</strong>.
               </p>
             ) : (
               <div className="mt-4 space-y-4">
@@ -575,16 +770,11 @@ export function MemoryPalaceView({
                   <>
                     <div className="rounded-xl border border-line bg-canvas p-4">
                       <div className="text-[11px] font-medium text-ink-subtle">
-                        Kiến thức gắn tại đây
+                        {activeSlot.cue || 'Kiến thức gắn tại đây'}
                       </div>
                       <p className="mt-1.5 font-serif text-base leading-relaxed text-ink">
                         {activeSlot.text}
                       </p>
-                      {activeSlot.cue && (
-                        <p className="mt-2 border-t border-line pt-2 text-xs text-ink-muted">
-                          {activeSlot.cue}
-                        </p>
-                      )}
                     </div>
 
                     {activeSlot.hook && (

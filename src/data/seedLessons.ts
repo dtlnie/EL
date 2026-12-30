@@ -2,6 +2,190 @@ import type {Lesson} from '../types';
 
 export const SEED_LESSONS: Lesson[] = [
   {
+    id: 'lesson_sinh11_huyet_ap',
+    title: 'Sinh học 11 — Câu 1 & 2: Huyết áp & Lối sống',
+    language: 'vi',
+    description: 'Đáp án tự luận Sinh học 11 về huyết áp tâm thu/trương, dấu hiệu tăng huyết áp và kế hoạch lối sống.',
+    createdAt: 1735580000000,
+    isBuiltin: true,
+    sentences: [
+      {
+        id: 'sh1_1',
+        english: 'Huyết áp tâm thu (số trên): áp lực máu lên thành động mạch khi tim co, ứng với pha tâm thất co. Đây là trị số cao nhất.',
+        vietnamese: 'Câu 1a · Huyết áp tâm thu (số trên)',
+      },
+      {
+        id: 'sh1_2',
+        english: 'Huyết áp tâm trương (số dưới): áp lực máu khi tim dãn, ứng với pha dãn chung. Đây là trị số thấp nhất.',
+        vietnamese: 'Câu 1a · Huyết áp tâm trương (số dưới)',
+      },
+      {
+        id: 'sh1_3',
+        english: 'Người thứ nhất (120/80 mmHg): huyết áp bình thường.',
+        vietnamese: 'Câu 1b · Nhận xét người 1 (120/80)',
+      },
+      {
+        id: 'sh1_4',
+        english: 'Người thứ hai (145/95 mmHg): cao hơn 25 mmHg tâm thu và 15 mmHg tâm trương, vượt ngưỡng 140/90 nên có dấu hiệu tăng huyết áp. Cần đo lại nhiều lần để kết luận.',
+        vietnamese: 'Câu 1b · Nhận xét người 2 (145/95)',
+      },
+      {
+        id: 'sh1_5',
+        english: 'Nguy cơ nếu kéo dài: xơ vữa động mạch, suy tim, nhồi máu cơ tim, đột quỵ, suy thận, tổn thương mắt.',
+        vietnamese: 'Câu 1b · Nguy cơ nếu kéo dài',
+      },
+      {
+        id: 'sh1_6',
+        english: 'Ăn giảm muối, hạn chế mỡ động vật, ăn nhiều rau quả. Tập thể dục đều đặn, giữ cân nặng hợp lí. Không hút thuốc, hạn chế rượu bia. Ngủ đủ, tránh căng thẳng. Đo huyết áp định kì, dùng thuốc theo chỉ định của bác sĩ.',
+        vietnamese: 'Câu 1c · Biện pháp phòng tăng huyết áp',
+      },
+      {
+        id: 'sh1_7',
+        english: 'Ăn mặn: làm tăng áp suất thẩm thấu của máu, cơ thể giữ nước, thể tích máu tăng.',
+        vietnamese: 'Câu 2a · Tác động của ăn mặn',
+      },
+      {
+        id: 'sh1_8',
+        english: 'Ít vận động: dễ thừa cân, mỡ máu cao, tim và mạch hoạt động kém.',
+        vietnamese: 'Câu 2a · Tác động của ít vận động',
+      },
+      {
+        id: 'sh1_9',
+        english: 'Căng thẳng: tăng tiết adrenaline, tim đập nhanh, mạch co.',
+        vietnamese: 'Câu 2a · Tác động của căng thẳng',
+      },
+      {
+        id: 'sh1_10',
+        english: 'Rượu, bia: rối loạn nhịp tim, tổn thương cơ tim và mạch máu.',
+        vietnamese: 'Câu 2a · Tác động của rượu bia',
+      },
+      {
+        id: 'sh1_11',
+        english: 'Tim phải co bóp mạnh hơn để thắng sức cản, làm cơ tim dày lên, lâu dần suy tim.',
+        vietnamese: 'Câu 2b · Tác hại lên tim',
+      },
+      {
+        id: 'sh1_12',
+        english: 'Thành mạch chịu áp lực lớn nên bị tổn thương, giảm đàn hồi, mỡ dễ bám gây xơ vữa. Mạch bị hẹp, tắc hoặc vỡ, gây nhồi máu cơ tim, đột quỵ.',
+        vietnamese: 'Câu 2b · Tác hại lên mạch máu',
+      },
+      {
+        id: 'sh1_13',
+        english: 'Ăn uống: dưới 5 g muối/ngày, hạn chế đồ chế biến sẵn, tăng rau quả. Vận động: ít nhất 30 phút/ngày, 5 ngày/tuần.',
+        vietnamese: 'Câu 2c · Kế hoạch ăn uống & vận động',
+      },
+      {
+        id: 'sh1_14',
+        english: 'Tinh thần: ngủ 7–8 giờ, nghỉ ngơi, thư giãn hợp lí. Chất kích thích: bỏ hoặc hạn chế tối đa rượu bia, không hút thuốc. Theo dõi: đo huyết áp thường xuyên, khám bác sĩ.',
+        vietnamese: 'Câu 2c · Kế hoạch tinh thần & theo dõi',
+      },
+    ],
+    vocabulary: [
+      {term: 'huyết áp tâm thu', meaning: 'số trên, pha tâm thất co, trị số cao nhất', note: 'Bình thường ~120'},
+      {term: 'huyết áp tâm trương', meaning: 'số dưới, pha dãn chung, trị số thấp nhất', note: 'Bình thường ~80'},
+      {term: 'ngưỡng tăng huyết áp', meaning: 'từ 140/90 mmHg trở lên', note: 'Cần đo lại nhiều lần'},
+      {term: 'lượng muối khuyến nghị', meaning: 'dưới 5 g muối/ngày', note: 'Vận động 30p/ngày × 5'},
+    ],
+  },
+  {
+    id: 'lesson_sinh11_nhip_tim',
+    title: 'Sinh học 11 — Câu 3 & 4: Nhịp tim & Rượu bia',
+    language: 'vi',
+    description: 'Cách tính nhịp tim, nhận xét kết quả đo và tác hại tích lũy của rượu bia lên hệ tuần hoàn.',
+    createdAt: 1735570000000,
+    isBuiltin: true,
+    sentences: [
+      {
+        id: 'sh2_1',
+        english: 'Nhịp tim = số nhịp trong 30 giây × 2. Lần 1: 42 × 2 = 84 nhịp/phút. Lần 2: 38 × 2 = 76 nhịp/phút.',
+        vietnamese: 'Câu 3a · Công thức & tính nhịp tim 2 lần',
+      },
+      {
+        id: 'sh2_2',
+        english: 'Lần 1 cao hơn lần 2 là 8 nhịp/phút. Cả hai đều trong khoảng bình thường của người trưởng thành (60–100 nhịp/phút).',
+        vietnamese: 'Câu 3b · So sánh & ngưỡng bình thường',
+      },
+      {
+        id: 'sh2_3',
+        english: 'Sự khác nhau có thể do lần 1 vừa vận động, hồi hộp hoặc do sai số khi đếm. Nên cho bạn nghỉ 5–10 phút, đo vài lần rồi lấy trung bình.',
+        vietnamese: 'Câu 3b · Lí do chênh & cách đo chuẩn',
+      },
+      {
+        id: 'sh2_4',
+        english: 'Gây tim đập nhanh, rối loạn nhịp tim. Làm tổn thương, suy yếu cơ tim, có thể dẫn đến suy tim. Làm tăng huyết áp, tổn thương thành mạch, tăng nguy cơ xơ vữa và đột quỵ.',
+        vietnamese: 'Câu 4a · Ảnh hưởng của lạm dụng rượu bia',
+      },
+      {
+        id: 'sh2_5',
+        english: 'Mỗi lần uống gây một phần tổn thương. Uống thường xuyên khiến tim và mạch chưa kịp phục hồi đã bị tổn thương tiếp. Cơ thể có khả năng bù trừ nên giai đoạn đầu chưa có biểu hiện rõ.',
+        vietnamese: 'Câu 4b · Vì sao tác hại tích lũy?',
+      },
+      {
+        id: 'sh2_6',
+        english: 'Bỏ hoặc giảm dần rượu bia, ăn uống lành mạnh, tập thể dục, khám định kì. Người nghiện rượu cần được bác sĩ hỗ trợ khi cai.',
+        vietnamese: 'Câu 4c · Biện pháp hạn chế tác hại',
+      },
+      {
+        id: 'sh2_7',
+        english: 'Cồn ức chế hệ thần kinh, làm giảm tỉnh táo, phản xạ chậm, phối hợp động tác và phán đoán kém, nên dễ gây tai nạn. Pháp luật Việt Nam cũng cấm điều khiển phương tiện khi có nồng độ cồn.',
+        vietnamese: 'Câu 4d · Không lái xe sau uống rượu bia',
+      },
+    ],
+    vocabulary: [
+      {term: 'nhịp tim bình thường', meaning: '60–100 nhịp/phút ở người trưởng thành', note: 'Đo sau khi nghỉ 5–10p'},
+      {term: 'cơ chế bù trừ', meaning: 'giai đoạn đầu chưa lộ triệu chứng rõ', note: 'Tổn thương tích lũy dần'},
+    ],
+  },
+  {
+    id: 'lesson_sinh11_mien_dich',
+    title: 'Sinh học 11 — Câu 6 & 7: Miễn dịch & Mầm bệnh',
+    language: 'vi',
+    description: 'Khái niệm, 3 vai trò của miễn dịch và các yếu tố quyết định khả năng mắc bệnh.',
+    createdAt: 1735560000000,
+    isBuiltin: true,
+    sentences: [
+      {
+        id: 'sh3_1',
+        english: 'Miễn dịch là khả năng cơ thể chống lại các tác nhân gây bệnh, đảm bảo cơ thể khỏe mạnh.',
+        vietnamese: 'Câu 6a · Khái niệm miễn dịch',
+      },
+      {
+        id: 'sh3_2',
+        english: 'Vai trò: ngăn chặn mầm bệnh xâm nhập; tiêu diệt mầm bệnh, tế bào bị nhiễm, tế bào ung thư và độc tố; ghi nhớ mầm bệnh để phản ứng nhanh, mạnh hơn ở lần sau.',
+        vietnamese: 'Câu 6a · 3 vai trò của miễn dịch',
+      },
+      {
+        id: 'sh3_3',
+        english: 'Khả năng miễn dịch (không đặc hiệu và đặc hiệu) ở mỗi người khác nhau.',
+        vietnamese: 'Câu 7 · Khả năng miễn dịch khác nhau',
+      },
+      {
+        id: 'sh3_4',
+        english: 'Thể trạng: tuổi, di truyền, dinh dưỡng, bệnh nền, lối sống, tinh thần.',
+        vietnamese: 'Câu 7 · Yếu tố thể trạng',
+      },
+      {
+        id: 'sh3_5',
+        english: 'Tiêm phòng hoặc từng mắc bệnh: cơ thể đã có kháng thể và tế bào nhớ.',
+        vietnamese: 'Câu 7 · Tiêm phòng / từng mắc bệnh',
+      },
+      {
+        id: 'sh3_6',
+        english: 'Mầm bệnh: số lượng, độc lực, con đường xâm nhập và thời gian tiếp xúc khác nhau.',
+        vietnamese: 'Câu 7 · Yếu tố từ mầm bệnh',
+      },
+      {
+        id: 'sh3_7',
+        english: 'Kết luận: cơ thể chỉ mắc bệnh khi mầm bệnh đủ độc lực, đủ số lượng, xâm nhập đúng đường và hệ miễn dịch không đủ sức chống lại.',
+        vietnamese: 'Câu 7 · Kết luận khi nào mắc bệnh',
+      },
+    ],
+    vocabulary: [
+      {term: '3 vai trò miễn dịch', meaning: 'ngăn chặn · tiêu diệt · ghi nhớ', note: 'Ghi nhớ để phản ứng nhanh'},
+      {term: 'tế bào nhớ', meaning: 'hình thành sau tiêm phòng hoặc từng mắc bệnh', note: 'Đi kèm kháng thể'},
+    ],
+  },
+  {
     id: 'lesson_vi_nghi_luan',
     title: 'Tiếng Việt — Ý chí và sự kiên trì',
     language: 'vi',
