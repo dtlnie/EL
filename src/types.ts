@@ -1,8 +1,10 @@
-export type StudyMode = 'char' | 'word' | 'cloze' | 'rewrite';
+export type StudyMode = 'word' | 'rewrite' | 'cloze';
+
+export type LessonLanguage = 'en' | 'vi';
 
 export type HintLevel = 'ghost' | 'first-letter' | 'hidden';
 
-export type AppView = 'study' | 'import' | 'library' | 'mistakes';
+export type AppTab = 'typing' | 'formulas' | 'palace' | 'recall';
 
 export type GroupMode = 'sentence' | 'clause' | 'two';
 
@@ -13,8 +15,8 @@ export interface WordGloss {
 
 export interface SentencePair {
   id: string;
-  english: string;
-  vietnamese: string;
+  english: string; // Target sentence to memorize (EN or VI depending on lesson.language)
+  vietnamese: string; // Meaning cue (for EN) or summary keyword cue (for VI)
   glosses?: WordGloss[];
 }
 
@@ -27,6 +29,7 @@ export interface VocabItem {
 export interface Lesson {
   id: string;
   title: string;
+  language?: LessonLanguage;
   description?: string;
   createdAt: number;
   lastStudiedAt?: number;
@@ -36,7 +39,6 @@ export interface Lesson {
 }
 
 export interface SentenceMastery {
-  char?: boolean;
   word?: boolean;
   cloze?: boolean;
   rewrite?: boolean;
@@ -45,7 +47,7 @@ export interface SentenceMastery {
 }
 
 export interface MistakeRecord {
-  key: string; // `${lessonId}::${sentenceId}`
+  key: string;
   lessonId: string;
   lessonTitle: string;
   sentenceId: string;
@@ -71,4 +73,35 @@ export interface ExplainResult {
   structure: string;
   highlights: {phrase: string; meaning: string}[];
   tip: string;
+}
+
+export type FormulaSubject = 'math' | 'physics' | 'chemistry';
+
+export interface FormulaItem {
+  id: string;
+  subject: FormulaSubject;
+  topic: string;
+  name: string;
+  formula: string;
+  tokens: string[];
+  missingHint: string;
+  missingAnswer: string;
+  scenario: string;
+  isBuiltin?: boolean;
+}
+
+export interface PalaceSlot {
+  anchorId: string;
+  text: string;
+  cue?: string;
+  hook?: string;
+  recalled?: boolean;
+}
+
+export interface RecallEvaluation {
+  score: number;
+  summary: string;
+  matchedPoints: string[];
+  missingPoints: string[];
+  wrongPoints: string[];
 }

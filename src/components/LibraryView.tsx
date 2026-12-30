@@ -48,12 +48,12 @@ export function LibraryView({
 
   function getLessonStats(lesson: Lesson) {
     let stagesDone = 0;
-    const totalStages = lesson.sentences.length * 4;
+    const totalStages = lesson.sentences.length * 3;
     let fullyMemorized = 0;
     for (const s of lesson.sentences) {
       const m = masteryMap[`${lesson.id}::${s.id}`];
       if (!m) continue;
-      const done = [m.char, m.word, m.cloze, m.rewrite].filter(Boolean).length;
+      const done = [m.word, m.cloze, m.rewrite].filter(Boolean).length;
       stagesDone += done;
       if (m.rewrite) fullyMemorized++;
     }
@@ -62,14 +62,14 @@ export function LibraryView({
   }
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
-      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-line pb-5">
+    <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-line pb-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
+          <h2 className="text-xl font-semibold tracking-tight text-ink sm:text-2xl">
             Thư viện bài học
-          </h1>
-          <p className="mt-1.5 text-sm text-ink-muted">
-            Tất cả bài học và tiến độ gõ nhớ được lưu tự động ngay trên trình duyệt của bạn.
+          </h2>
+          <p className="mt-1 text-xs text-ink-muted sm:text-sm">
+            Gồm cả bài Tiếng Anh và Tiếng Việt — lưu tự động trên thiết bị.
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -88,12 +88,12 @@ export function LibraryView({
             className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-white hover:bg-accent-hover whitespace-nowrap shrink-0"
           >
             <Plus className="h-4 w-4" />
-            Thêm đoạn mới
+            Thêm bài mới
           </button>
         </div>
       </div>
 
-      <div className="mt-6 grid gap-4 md:grid-cols-2">
+      <div className="mt-5 grid gap-4 md:grid-cols-2">
         {lessons.map((lesson) => {
           const {percent, fullyMemorized} = getLessonStats(lesson);
           const isActive = lesson.id === activeLessonId;
@@ -109,8 +109,8 @@ export function LibraryView({
               <div>
                 <div className="flex items-center justify-between gap-2 text-xs text-ink-subtle tabular-nums">
                   <span>
-                    {lesson.sentences.length} câu · {lesson.vocabulary.length} từ vựng ·{' '}
-                    {formatRelativeDate(lesson.lastStudiedAt)}
+                    {lesson.language === 'vi' ? 'Tiếng Việt' : 'Tiếng Anh'} ·{' '}
+                    {lesson.sentences.length} câu · {formatRelativeDate(lesson.lastStudiedAt)}
                   </span>
                   {isActive && <span className="font-semibold text-accent">Đang học</span>}
                 </div>

@@ -2,8 +2,79 @@ import type {Lesson} from '../types';
 
 export const SEED_LESSONS: Lesson[] = [
   {
+    id: 'lesson_vi_nghi_luan',
+    title: 'Tiếng Việt — Ý chí và sự kiên trì',
+    language: 'vi',
+    description: 'Đoạn nghị luận xã hội ngắn 4 câu để luyện gõ tiếng Việt, nạp Hồi hải mã hoặc kiểm tra đọc lại.',
+    createdAt: 1735550000000,
+    isBuiltin: true,
+    sentences: [
+      {
+        id: 'vi1_1',
+        english: 'Kiên trì là yếu tố quyết định giúp con người vượt qua khó khăn và chạm tới thành công.',
+        vietnamese: 'Gợi ý: Kiên trì → vượt khó khăn → thành công',
+      },
+      {
+        id: 'vi1_2',
+        english: 'Mỗi thất bại nhỏ đều là một bài học quý giá giúp chúng ta trưởng thành và vững vàng hơn.',
+        vietnamese: 'Gợi ý: Thất bại nhỏ → bài học → trưởng thành',
+      },
+      {
+        id: 'vi1_3',
+        english: 'Thay vì bỏ cuộc trước thử thách, người có ý chí luôn tìm cách sửa sai và bước tiếp từng ngày.',
+        vietnamese: 'Gợi ý: Không bỏ cuộc → sửa sai → bước tiếp',
+      },
+      {
+        id: 'vi1_4',
+        english: 'Chính sự bền bỉ trong những việc nhỏ hằng ngày sẽ tạo nên những thay đổi lớn lao trong tương lai.',
+        vietnamese: 'Gợi ý: Bền bỉ việc nhỏ → thay đổi lớn tương lai',
+      },
+    ],
+    vocabulary: [
+      {term: 'kiên trì / bền bỉ', meaning: 'giữ vững mục tiêu không nản lòng', note: 'Từ khóa nghị luận'},
+      {term: 'bài học quý giá', meaning: 'kinh nghiệm đáng trân trọng sau vấp ngã', note: 'Cụm dẫn chứng'},
+    ],
+  },
+  {
+    id: 'lesson_vi_vat_ly_11',
+    title: 'Tiếng Việt — Tóm tắt Dao động điều hòa',
+    language: 'vi',
+    description: 'Đoạn lý thuyết Vật lý 11 ngắn gọn để học thuộc bằng phương pháp đọc lại & Hồi hải mã.',
+    createdAt: 1735540000000,
+    isBuiltin: true,
+    sentences: [
+      {
+        id: 'vi2_1',
+        english: 'Dao động điều hòa là dao động trong đó li độ của vật là một hàm cosin hoặc sin của thời gian.',
+        vietnamese: 'Gợi ý: Định nghĩa dao động điều hòa',
+      },
+      {
+        id: 'vi2_2',
+        english: 'Biên độ dao động luôn có giá trị dương và là độ lệch cực đại của vật khỏi vị trí cân bằng.',
+        vietnamese: 'Gợi ý: Khái niệm biên độ A',
+      },
+      {
+        id: 'vi2_3',
+        english: 'Chu kỳ là khoảng thời gian ngắn nhất để vật thực hiện được một dao động toàn phần.',
+        vietnamese: 'Gợi ý: Khái niệm chu kỳ T',
+      },
+      {
+        id: 'vi2_4',
+        english: 'Tần số là số dao động toàn phần mà vật thực hiện được trong một giây.',
+        vietnamese: 'Gợi ý: Khái niệm tần số f',
+      },
+    ],
+    vocabulary: [
+      {term: 'li độ (x)', meaning: 'độ lệch khỏi vị trí cân bằng', note: 'Đơn vị: m hoặc cm'},
+      {term: 'biên độ (A)', meaning: 'độ lệch cực đại, luôn dương', note: 'A > 0'},
+      {term: 'chu kỳ (T)', meaning: 'thời gian 1 dao động toàn phần', note: 'Đơn vị: giây (s)'},
+      {term: 'tần số (f)', meaning: 'số dao động trong 1 giây', note: 'Đơn vị: Hz'},
+    ],
+  },
+  {
     id: 'lesson_asean_poster',
     title: 'Đề xuất Sự kiện Làm Áp phích ASEAN',
+    language: 'en',
     description:
       'Bài đề xuất sự kiện giao lưu học sinh ASEAN gồm 4 phần: Mở đầu, Chi tiết, Mục tiêu & lợi ích, Kết luận.',
     createdAt: 1735530000000,

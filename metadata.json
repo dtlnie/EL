@@ -1,6 +1,6 @@
 {
   "name": "Luyện câu — Ghi nhớ tiếng Anh",
-  "description": "Ứng dụng luyện gõ và ghi nhớ câu tiếng Anh với tự động tách đoạn, dịch nghĩa thông minh, 4 chế độ luyện tập, phát âm chuẩn và sổ tay ôn tập câu hay sai.",
-  "requestFramePermissions": [],
+  "description": "Ứng dụng luyện nhớ tiếng Anh, tiếng Việt, công thức Toán Lý Hóa 11, cung điện trí nhớ hồi hải mã 2D và kiểm tra đọc lại bằng giọng nói.",
+  "requestFramePermissions": ["microphone"],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

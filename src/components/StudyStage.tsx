@@ -16,7 +16,6 @@ import {
 } from 'lucide-react';
 import type {
   ExplainResult,
-  HintLevel,
   Lesson,
   SentenceMastery,
   SentencePair,
@@ -33,7 +32,6 @@ import {
   normalizeQuotes,
   speakEnglish,
 } from '../utils/text';
-import type {GlossSegment} from '../utils/text';
 
 interface StudyStageProps {
   lesson: Lesson;
@@ -56,14 +54,12 @@ interface StudyStageProps {
 }
 
 const MODES: {id: StudyMode; label: string; shortLabel: string}[] = [
-  {id: 'char', label: '1. Ký tự', shortLabel: 'K'},
-  {id: 'word', label: '2. Từng từ', shortLabel: 'T'},
-  {id: 'cloze', label: '3. Điền từ', shortLabel: 'Đ'},
-  {id: 'rewrite', label: '4. Viết lại', shortLabel: 'V'},
+  {id: 'word', label: '1. Từng từ', shortLabel: 'T'},
+  {id: 'rewrite', label: '2. Cả câu', shortLabel: 'C'},
+  {id: 'cloze', label: 'Điền từ', shortLabel: 'Đ'},
 ];
 
 const NEXT_MODE: Record<StudyMode, StudyMode | null> = {
-  char: 'word',
   word: 'cloze',
   cloze: 'rewrite',
   rewrite: null,
@@ -78,7 +74,6 @@ function runCompositorShake(el: HTMLElement | null) {
       {transform: 'translate3d(-5px, 0, 0)'},
       {transform: 'translate3d(5px, 0, 0)'},
       {transform: 'translate3d(-3px, 0, 0)'},
-      {transform: 'translate3d(2px, 0, 0)'},
       {transform: 'translate3d(0, 0, 0)'},
     ],
     {duration: 135, easing: 'cubic-bezier(0.16, 1, 0.3, 1)'},
@@ -87,12 +82,10 @@ function runCompositorShake(el: HTMLElement | null) {
 
 function triggerErrorPulse(el: HTMLElement | null) {
   runCompositorShake(el);
-  if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
-    try {
-      navigator.vibrate(14);
-    } catch {
-      // ignore unsupported vibration API
-    }
+  try {
+    navigator.vibrate?.(14);
+  } catch {
+    // ignore
   }
 }
 
@@ -146,7 +139,7 @@ const SentenceRoadmap = memo(function SentenceRoadmap({
             </div>
             <div
               className="flex shrink-0 items-center gap-1 font-mono text-[10px]"
-              title="Tiến độ 4 chế độ: Ký tự, Từng từ, Điền từ, Viết lại"
+              title="Tiến độ: Từng từ, Cả câu, Điền từ"
             >
               {MODES.map((md) => {
                 const mastered = Boolean(m?.[md.id]);
@@ -171,118 +164,6 @@ const SentenceRoadmap = memo(function SentenceRoadmap({
   );
 });
 
-interface RubyCharDisplayProps {
-  segments: GlossSegment[];
-  target: string;
-  charTypedLen: number;
-  charGuideText: string;
-  hintLevel: HintLevel;
-  peekActive: boolean;
-  completedCurr: boolean;
-  showGloss: boolean;
-}
-
-const RubyCharDisplay = memo(function RubyCharDisplay({
-  segments,
-  target,
-  charTypedLen,
-  charGuideText,
-  hintLevel,
-  peekActive,
-  completedCurr,
-  showGloss,
-}: RubyCharDisplayProps) {
-  return (
-    <div className="flex flex-wrap items-end gap-y-2.5 leading-tight">
-      {segments.map((seg) => {
-        // Pure whitespace between segments
-        if (/^\s+$/.test(seg.text)) {
-          return (
-            <span key={seg.id} className="inline-block w-[0.55em] select-none">
-              {' '}
-            </span>
-          );
-        }
-
-        const isFullyTyped = charTypedLen >= seg.end;
-        const isStarted = charTypedLen > seg.start;
-        const revealMeaning =
-          showGloss && Boolean(seg.meaning) && (isStarted || peekActive || hintLevel === 'ghost');
-
-        return (
-          <span
-            key={seg.id}
-            className="mr-[0.06em] inline-flex flex-col items-start justify-end align-bottom"
-          >
-            {showGloss && (
-              <span
-                className={`mb-0.5 min-h-[14px] max-w-[180px] truncate font-sans text-[10px] font-medium leading-[14px] transition-opacity duration-150 ${
-                  revealMeaning
-                    ? isFullyTyped
-                      ? 'text-emerald-700/75 opacity-100'
-                      : isStarted
-                        ? 'text-accent/80 opacity-100'
-                        : 'text-ink-subtle/60 opacity-100'
-                    : 'opacity-0 select-none'
-                }`}
-              >
-                {seg.meaning ?? '\u00A0'}
-              </span>
-            )}
-            <span className="font-mono text-base tracking-wide sm:text-lg md:text-xl">
-              {seg.text.split('').map((ch, localIdx) => {
-                const absIdx = seg.start + localIdx;
-                const isTyped = absIdx < charTypedLen;
-                const isCursor = absIdx === charTypedLen && !completedCurr;
-                const guideCh = charGuideText[absIdx];
-
-                if (isTyped) {
-                  return (
-                    <span key={absIdx} className="text-ok">
-                      {ch}
-                    </span>
-                  );
-                }
-                if (isCursor) {
-                  return (
-                    <span
-                      key={absIdx}
-                      className="rounded-[2px] bg-accent-soft text-accent underline decoration-accent decoration-2 underline-offset-4"
-                    >
-                      {hintLevel === 'hidden' && !peekActive
-                        ? ch === ' '
-                          ? '\u00A0'
-                          : '_'
-                        : guideCh === ' '
-                          ? '\u00A0'
-                          : (guideCh ?? ch)}
-                    </span>
-                  );
-                }
-                if (hintLevel === 'hidden' && !peekActive) {
-                  return (
-                    <span key={absIdx} className="text-slate-300">
-                      {ch === ' ' ? '\u00A0' : '·'}
-                    </span>
-                  );
-                }
-                return (
-                  <span key={absIdx} className="text-slate-400">
-                    {guideCh === ' ' ? '\u00A0' : (guideCh ?? ch)}
-                  </span>
-                );
-              })}
-            </span>
-          </span>
-        );
-      })}
-      {charTypedLen === 0 && !completedCurr && charTypedLen < target.length && (
-        <span className="mb-0.5 ml-0.5 inline-block h-5 w-0.5 bg-accent animate-caret" />
-      )}
-    </div>
-  );
-});
-
 export function StudyStage({
   lesson,
   isReviewSession = false,
@@ -297,6 +178,7 @@ export function StudyStage({
   onRecordMistake,
   onExitReview,
 }: StudyStageProps) {
+  const isVi = (lesson.language ?? 'en') === 'vi';
   const sentences = lesson.sentences;
   const [sentenceIdx, setSentenceIdx] = useState(() => {
     if (!initialSentenceId) return 0;
@@ -305,28 +187,21 @@ export function StudyStage({
   });
   const [sessionDone, setSessionDone] = useState(false);
 
-  // Mode 1: char
-  const [charTyped, setCharTyped] = useState('');
-  const [charError, setCharError] = useState<{
-    typed: string;
-    expectedChar: string;
-    actualChar: string;
-  } | null>(null);
-
-  // Mode 2: word
+  // Mode: word (IME/Telex safe — submits only on Space/Enter, never mid-composition)
   const [wordLocked, setWordLocked] = useState('');
   const [wordInput, setWordInput] = useState('');
   const [wordError, setWordError] = useState<string | null>(null);
+  const [isComposing, setIsComposing] = useState(false);
 
-  // Mode 3: cloze
+  // Mode: cloze
   const [clozeValues, setClozeValues] = useState<Record<string, string>>({});
   const [clozeWrongId, setClozeWrongId] = useState<string | null>(null);
 
-  // Mode 4: rewrite
+  // Mode: rewrite
   const [rewriteInput, setRewriteInput] = useState('');
   const [rewriteError, setRewriteError] = useState<string | null>(null);
 
-  // Shared per-sentence UI state
+  // Shared UI state
   const [completedCurr, setCompletedCurr] = useState(false);
   const [currHadMistake, setCurrHadMistake] = useState(false);
   const [peekActive, setPeekActive] = useState(false);
@@ -335,12 +210,12 @@ export function StudyStage({
   const [showInlineGloss, setShowInlineGloss] = useState(true);
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
 
-  // AI explanation cache
+  // Explanation cache
   const [explainCache, setExplainCache] = useState<Record<string, ExplainResult>>({});
   const [isExplaining, setIsExplaining] = useState(false);
   const [explainError, setExplainError] = useState('');
 
-  // Session telemetry
+  // Telemetry
   const [completedIds, setCompletedIds] = useState<string[]>([]);
   const [sessionMistakes, setSessionMistakes] = useState(0);
   const [sessionKeystrokesOk, setSessionKeystrokesOk] = useState(0);
@@ -348,23 +223,19 @@ export function StudyStage({
   const [sessionStartMs, setSessionStartMs] = useState<number>(() => Date.now());
   const [sessionCompletedCount, setSessionCompletedCount] = useState(0);
 
-  // Direct DOM refs for zero-latency 120fps compositor feedback
   const stageBoxRef = useRef<HTMLDivElement>(null);
-  const charBoxRef = useRef<HTMLDivElement>(null);
-  const charInputRef = useRef<HTMLInputElement>(null);
   const wordInputRef = useRef<HTMLInputElement>(null);
   const rewriteInputRef = useRef<HTMLTextAreaElement>(null);
   const clozeRefs = useRef<Record<string, HTMLInputElement | null>>({});
   const advanceTimerRef = useRef<number | null>(null);
-  const errorFlashTimerRef = useRef<number | null>(null);
 
   const current = sentences[Math.min(sentenceIdx, Math.max(0, sentences.length - 1))];
   const target = current?.english ?? '';
   const translation = current?.vietnamese ?? '';
 
   const glossSegments = useMemo(
-    () => buildGlossSegments(target, current?.glosses, lesson.vocabulary),
-    [target, current?.glosses, lesson.vocabulary],
+    () => (isVi ? [] : buildGlossSegments(target, current?.glosses, lesson.vocabulary)),
+    [isVi, target, current?.glosses, lesson.vocabulary],
   );
 
   const clozeTokens = useMemo(
@@ -373,7 +244,6 @@ export function StudyStage({
   );
   const blankTokens = useMemo(() => clozeTokens.filter((t) => t.isBlank), [clozeTokens]);
 
-  // Reset when lesson changes
   useEffect(() => {
     const idx = initialSentenceId
       ? Math.max(0, sentences.findIndex((s) => s.id === initialSentenceId))
@@ -392,7 +262,7 @@ export function StudyStage({
 
   useEffect(() => {
     resetPerSentence();
-    if (settings.autoSpeakOnNext && current && !sessionDone) {
+    if (settings.autoSpeakOnNext && current && !sessionDone && !isVi) {
       speakEnglish(current.english, settings.speechRate);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -401,18 +271,15 @@ export function StudyStage({
   useEffect(() => {
     return () => {
       if (advanceTimerRef.current) window.clearTimeout(advanceTimerRef.current);
-      if (errorFlashTimerRef.current) window.clearTimeout(errorFlashTimerRef.current);
     };
   }, []);
 
-  // Auto-focus on desktop immediately (skip aggressive focus jump on touch screens to prevent scroll thrashing)
   useEffect(() => {
     if (sessionDone || completedCurr) return;
     const isCoarsePointer = window.matchMedia?.('(pointer: coarse)').matches;
     if (isCoarsePointer) return;
     const raf = window.requestAnimationFrame(() => {
-      if (mode === 'char') charInputRef.current?.focus({preventScroll: true});
-      else if (mode === 'word') wordInputRef.current?.focus({preventScroll: true});
+      if (mode === 'word') wordInputRef.current?.focus({preventScroll: true});
       else if (mode === 'rewrite') rewriteInputRef.current?.focus({preventScroll: true});
       else if (mode === 'cloze' && blankTokens[0]) {
         clozeRefs.current[blankTokens[0].id]?.focus({preventScroll: true});
@@ -421,23 +288,11 @@ export function StudyStage({
     return () => window.cancelAnimationFrame(raf);
   }, [mode, sentenceIdx, sessionDone, completedCurr, blankTokens]);
 
-  function flashCharBorderError() {
-    const el = charBoxRef.current;
-    if (!el) return;
-    el.dataset.error = '1';
-    if (errorFlashTimerRef.current) window.clearTimeout(errorFlashTimerRef.current);
-    errorFlashTimerRef.current = window.setTimeout(() => {
-      if (charBoxRef.current) delete charBoxRef.current.dataset.error;
-    }, 180);
-  }
-
   function resetPerSentence() {
     if (advanceTimerRef.current) {
       window.clearTimeout(advanceTimerRef.current);
       advanceTimerRef.current = null;
     }
-    setCharTyped('');
-    setCharError(null);
     setWordLocked('');
     setWordInput('');
     setWordError(null);
@@ -450,7 +305,6 @@ export function StudyStage({
     setPeekActive(false);
     setShowFirstLetterHint(false);
     setExplainError('');
-    if (charBoxRef.current) delete charBoxRef.current.dataset.error;
   }
 
   function isSentenceComplete(candidate: string): boolean {
@@ -466,7 +320,6 @@ export function StudyStage({
   function finishCurrentSentence() {
     if (completedCurr || !current) return;
     setCompletedCurr(true);
-    setCharError(null);
     setWordError(null);
     setRewriteError(null);
     setCompletedIds((prev) => (prev.includes(current.id) ? prev : [...prev, current.id]));
@@ -483,7 +336,6 @@ export function StudyStage({
 
   function registerMistake(wrongSample: string, targetEl: HTMLElement | null) {
     if (!current) return;
-    // Immediate 120fps visual + haptic feedback BEFORE state updates
     triggerErrorPulse(targetEl);
     setCurrHadMistake(true);
     setSessionMistakes((m) => m + 1);
@@ -496,11 +348,8 @@ export function StudyStage({
       window.clearTimeout(advanceTimerRef.current);
       advanceTimerRef.current = null;
     }
-    if (sentenceIdx < sentences.length - 1) {
-      setSentenceIdx((i) => i + 1);
-    } else {
-      setSessionDone(true);
-    }
+    if (sentenceIdx < sentences.length - 1) setSentenceIdx((i) => i + 1);
+    else setSessionDone(true);
   }
 
   function goPrevSentence() {
@@ -518,54 +367,10 @@ export function StudyStage({
     setMobileDrawerOpen(false);
   }, []);
 
-  // ---- Mode 1: Ultra-fast Character-by-character ----
-  function handleCharChange(rawNext: string) {
+  // ---- Mode 1: Word-by-word (safe for Vietnamese Telex/VNI & English) ----
+  function submitCurrentWord(rawOverride?: string) {
     if (completedCurr || !current) return;
-    const normTarget = normalizeQuotes(target);
-    const normInput = normalizeQuotes(rawNext);
-
-    if (normInput.length < charTyped.length) {
-      setCharTyped(normInput);
-      setCharError(null);
-      return;
-    }
-
-    let validLen = charTyped.length;
-    for (let i = charTyped.length; i < normInput.length; i++) {
-      const typedCh = normInput[i];
-      const expectedCh = normTarget[i];
-      if (expectedCh !== undefined && typedCh.toLowerCase() === expectedCh.toLowerCase()) {
-        validLen = i + 1;
-      } else {
-        setCharTyped(target.slice(0, validLen));
-        setCharError({
-          typed: normInput,
-          expectedChar: expectedCh ?? '(hết câu)',
-          actualChar: typedCh,
-        });
-        flashCharBorderError();
-        registerMistake(normInput, charBoxRef.current);
-        return;
-      }
-    }
-
-    const deltaOk = validLen - charTyped.length;
-    if (deltaOk > 0) setSessionKeystrokesOk((k) => k + deltaOk);
-
-    const updated = target.slice(0, validLen);
-    setCharTyped(updated);
-    if (charError) setCharError(null);
-
-    if (isSentenceComplete(updated)) {
-      setCharTyped(target);
-      finishCurrentSentence();
-    }
-  }
-
-  // ---- Mode 2: Word-by-word ----
-  function submitCurrentWord(rawWordOverride?: string) {
-    if (completedCurr || !current) return;
-    const trimmed = (rawWordOverride ?? wordInput).trim();
+    const trimmed = (rawOverride ?? wordInput).trim();
     if (!trimmed) return;
 
     const connector = wordLocked && !wordLocked.endsWith(' ') ? ' ' : '';
@@ -613,6 +418,25 @@ export function StudyStage({
     }
   }
 
+  // ---- Mode 2: Rewrite full sentence ----
+  function submitRewrite() {
+    if (completedCurr || !current) return;
+    if (!rewriteInput.trim()) return;
+
+    if (isSentenceComplete(rewriteInput)) {
+      setSessionKeystrokesOk((k) => k + target.length);
+      setRewriteInput(target);
+      finishCurrentSentence();
+    } else {
+      setRewriteError(rewriteInput);
+      registerMistake(rewriteInput, rewriteInputRef.current);
+      if (settings.strictRewriteReset) {
+        setRewriteInput('');
+      }
+      rewriteInputRef.current?.focus({preventScroll: true});
+    }
+  }
+
   // ---- Mode 3: Cloze ----
   function handleClozeChange(tokenId: string, expectedCore: string, val: string) {
     if (completedCurr) return;
@@ -654,37 +478,9 @@ export function StudyStage({
     }
   }
 
-  // ---- Mode 4: Rewrite ----
-  function submitRewrite() {
-    if (completedCurr || !current) return;
-    if (!rewriteInput.trim()) return;
-
-    if (isSentenceComplete(rewriteInput)) {
-      setSessionKeystrokesOk((k) => k + target.length);
-      setRewriteInput(target);
-      finishCurrentSentence();
-    } else {
-      setRewriteError(rewriteInput);
-      registerMistake(rewriteInput, rewriteInputRef.current);
-      if (settings.strictRewriteReset) {
-        setRewriteInput('');
-      }
-      rewriteInputRef.current?.focus({preventScroll: true});
-    }
-  }
-
   function handleSmartHint() {
     if (!current || completedCurr) return;
-    if (mode === 'char') {
-      const remaining = target.slice(charTyped.length);
-      const match = remaining.match(/^\s*[^\s]+/);
-      const chunk = match ? match[0] : remaining.slice(0, 1);
-      const next = target.slice(0, charTyped.length + chunk.length);
-      setCharTyped(next);
-      setCharError(null);
-      if (isSentenceComplete(next)) finishCurrentSentence();
-      else charInputRef.current?.focus({preventScroll: true});
-    } else if (mode === 'word') {
+    if (mode === 'word') {
       const lockedWords = wordLocked.trim() ? wordLocked.trim().split(/\s+/).length : 0;
       const origWords = target.split(/\s+/).filter(Boolean);
       const nextWord = origWords[lockedWords];
@@ -707,45 +503,49 @@ export function StudyStage({
     }
   }
 
-  // Global keyboard shortcuts (desktop)
-  useEffect(() => {
-    function onKey(e: KeyboardEvent) {
-      if (!current || sessionDone) return;
-      if (e.altKey && (e.key === 'l' || e.key === 'L')) {
-        e.preventDefault();
-        speakEnglish(current.english, settings.speechRate);
-      } else if (e.altKey && (e.key === 'h' || e.key === 'H')) {
-        e.preventDefault();
-        handleSmartHint();
-      }
-    }
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [current, sessionDone, mode, charTyped, wordLocked, clozeValues, settings.speechRate]);
-
   async function handleExplain() {
     if (!current || explainCache[current.id]) return;
     setExplainError('');
+    if (typeof navigator !== 'undefined' && !navigator.onLine) {
+      setExplainError('Đang ngoại tuyến — cần kết nối mạng để phân tích câu.');
+      return;
+    }
     setIsExplaining(true);
     try {
       const resp = await fetch('/api/explain-sentence', {
         method: 'POST',
         headers: {'Content-Type': 'application/json'},
+        credentials: 'same-origin',
         body: JSON.stringify({english: current.english, vietnamese: current.vietnamese}),
       });
-      const data = await resp.json();
-      if (!resp.ok) {
-        setExplainError(data.error || 'Không thể phân tích câu lúc này.');
+      const contentType = resp.headers.get('content-type') || '';
+      const data = contentType.includes('application/json') ? await resp.json() : null;
+      if (!resp.ok || !data) {
+        setExplainError(data?.error || `Không thể phân tích câu lúc này (mã ${resp.status}).`);
         return;
       }
       setExplainCache((prev) => ({...prev, [current.id]: data}));
     } catch {
-      setExplainError('Không thể kết nối máy chủ phân tích câu.');
+      setExplainError('Không kết nối được máy chủ phân tích câu.');
     } finally {
       setIsExplaining(false);
     }
   }
+
+  const getTokenMeaning = useCallback(
+    (core: string): string | undefined => {
+      if (isVi) return undefined;
+      const low = core.toLowerCase();
+      for (const seg of glossSegments) {
+        if (!seg.meaning) continue;
+        if (seg.text.toLowerCase() === low || seg.text.toLowerCase().includes(low)) {
+          return seg.meaning;
+        }
+      }
+      return undefined;
+    },
+    [isVi, glossSegments],
+  );
 
   const totalTypedActions = Math.max(1, sessionKeystrokesOk + sessionMistakes);
   const accuracy =
@@ -758,29 +558,12 @@ export function StudyStage({
     sentences.length > 0
       ? Math.round(((sentenceIdx + (completedCurr ? 1 : 0)) / sentences.length) * 100)
       : 0;
-
-  // For Mode 2 (word): compute how many segments have been locked so we show their faint meaning above them
   const lockedLen = wordLocked.length;
-
-  // Lookup gloss meaning for any cloze word
-  const getTokenMeaning = useCallback(
-    (core: string): string | undefined => {
-      const low = core.toLowerCase();
-      for (const seg of glossSegments) {
-        if (!seg.meaning) continue;
-        if (seg.text.toLowerCase() === low || seg.text.toLowerCase().includes(low)) {
-          return seg.meaning;
-        }
-      }
-      return undefined;
-    },
-    [glossSegments],
-  );
 
   if (!current) {
     return (
-      <div className="mx-auto max-w-3xl px-4 py-12 text-center">
-        <p className="text-sm text-ink-muted">Bài học này chưa có câu nào.</p>
+      <div className="mx-auto max-w-3xl px-4 py-12 text-center text-sm text-ink-muted">
+        Bài học này chưa có câu nào.
       </div>
     );
   }
@@ -789,41 +572,36 @@ export function StudyStage({
     const nextMode = NEXT_MODE[mode];
     const nextModeInfo = MODES.find((m) => m.id === nextMode);
     return (
-      <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6 animate-fade-up">
+      <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6 animate-fade-up">
         <div className="rounded-2xl border border-line bg-surface p-6 text-center sm:p-8">
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-ok-soft text-ok">
             <Check className="h-6 w-6" />
           </div>
-          <h1 className="mt-4 text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
+          <h2 className="mt-4 text-2xl font-semibold tracking-tight text-ink">
             Hoàn thành bài luyện!
-          </h1>
+          </h2>
           <p className="mt-1.5 text-sm text-ink-muted">
-            {isReviewSession ? reviewTitle || 'Phiên ôn tập câu hay sai' : lesson.title} · Chế độ{' '}
-            {MODES.find((m) => m.id === mode)?.label}
+            {isReviewSession ? reviewTitle || 'Phiên ôn tập câu hay sai' : lesson.title}
           </p>
-
           <div className="mt-6 grid grid-cols-3 divide-x divide-line rounded-xl border border-line bg-canvas py-4">
             <div>
-              <div className="font-mono text-xl font-semibold text-ink tabular-nums sm:text-2xl">
+              <div className="font-mono text-xl font-semibold text-ink tabular-nums">
                 {sessionCompletedCount}/{sentences.length}
               </div>
-              <div className="mt-0.5 text-xs text-ink-subtle">Hoàn thành</div>
+              <div className="text-xs text-ink-subtle">Hoàn thành</div>
             </div>
             <div>
-              <div className="font-mono text-xl font-semibold text-ink tabular-nums sm:text-2xl">
-                {accuracy}%
-              </div>
-              <div className="mt-0.5 text-xs text-ink-subtle">Chính xác</div>
+              <div className="font-mono text-xl font-semibold text-ink tabular-nums">{accuracy}%</div>
+              <div className="text-xs text-ink-subtle">Chính xác</div>
             </div>
             <div>
-              <div className="font-mono text-xl font-semibold text-ink tabular-nums sm:text-2xl">
+              <div className="font-mono text-xl font-semibold text-ink tabular-nums">
                 {sessionMistakes}
               </div>
-              <div className="mt-0.5 text-xs text-ink-subtle">Lỗi gõ</div>
+              <div className="text-xs text-ink-subtle">Lỗi gõ</div>
             </div>
           </div>
-
-          <div className="mt-6 flex flex-col items-stretch justify-center gap-2.5 sm:flex-row sm:items-center">
+          <div className="mt-6 flex flex-col justify-center gap-2.5 sm:flex-row">
             {nextMode && nextModeInfo && (
               <button
                 type="button"
@@ -837,7 +615,7 @@ export function StudyStage({
                   setSessionKeystrokesOk(0);
                   setSessionStartMs(Date.now());
                 }}
-                className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-white hover:bg-accent-hover whitespace-nowrap"
+                className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-white hover:bg-accent-hover"
               >
                 Lên bước tiếp: {nextModeInfo.label}
                 <ChevronRight className="h-4 w-4" />
@@ -854,7 +632,7 @@ export function StudyStage({
                 setSessionKeystrokesOk(0);
                 setSessionStartMs(Date.now());
               }}
-              className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg border border-line bg-surface px-4 py-2.5 text-sm font-medium text-ink hover:bg-surface-subtle whitespace-nowrap"
+              className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg border border-line bg-surface px-4 py-2.5 text-sm font-medium text-ink hover:bg-surface-subtle"
             >
               <RotateCcw className="h-4 w-4" />
               Luyện lại
@@ -863,7 +641,7 @@ export function StudyStage({
               <button
                 type="button"
                 onClick={onExitReview}
-                className="min-h-[44px] rounded-lg border border-line bg-surface px-4 py-2.5 text-sm font-medium text-ink-muted hover:bg-surface-subtle hover:text-ink whitespace-nowrap"
+                className="min-h-[44px] rounded-lg border border-line px-4 py-2.5 text-sm font-medium text-ink-muted hover:text-ink"
               >
                 Về bài chính
               </button>
@@ -875,20 +653,14 @@ export function StudyStage({
   }
 
   const currExplain = explainCache[current.id];
-  const charGuideText =
-    settings.hintLevel === 'ghost' || peekActive
-      ? target
-      : settings.hintLevel === 'first-letter'
-        ? getFirstLetterHint(target)
-        : '';
 
   return (
-    <div className="mx-auto max-w-6xl px-3.5 py-4 sm:px-6 lg:py-7">
-      {/* Sub-header: Lesson context + Mode switcher */}
-      <div className="flex flex-col gap-3 border-b border-line pb-3.5 lg:flex-row lg:items-end lg:justify-between lg:pb-5">
+    <div className="space-y-4">
+      {/* Compact bar: Lesson Title + Mode Segmented Switcher */}
+      <div className="flex flex-col gap-3 border-b border-line pb-3.5 lg:flex-row lg:items-end lg:justify-between">
         <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-ink-subtle tabular-nums">
-            <span>{isReviewSession ? 'Ôn tập lỗi' : 'Đang học'}</span>
+          <div className="flex flex-wrap items-center gap-x-2 text-xs text-ink-subtle tabular-nums">
+            <span>{isVi ? 'Tiếng Việt' : 'Tiếng Anh'}</span>
             <span aria-hidden="true">·</span>
             <span>
               Câu {sentenceIdx + 1}/{sentences.length}
@@ -905,21 +677,20 @@ export function StudyStage({
                   onClick={onExitReview}
                   className="font-medium text-accent hover:underline"
                 >
-                  Thoát
+                  Thoát ôn lỗi
                 </button>
               </>
             )}
           </div>
-          <h1 className="mt-0.5 truncate text-lg font-semibold tracking-tight text-ink sm:text-2xl">
+          <h2 className="mt-0.5 truncate text-lg font-semibold tracking-tight text-ink sm:text-xl">
             {isReviewSession ? reviewTitle || 'Ôn tập câu hay sai' : lesson.title}
-          </h1>
+          </h2>
         </div>
 
-        {/* Interactive Mode Segmented Switcher — horizontal scroll-safe on phones */}
         <div
           role="tablist"
-          aria-label="Chế độ luyện tập"
-          className="no-scrollbar flex w-full overflow-x-auto rounded-lg bg-surface-subtle p-1 lg:w-auto lg:shrink-0"
+          aria-label="Chế độ luyện gõ"
+          className="flex w-full rounded-lg bg-surface-subtle p-1 lg:w-auto lg:shrink-0"
         >
           {MODES.map((m) => (
             <button
@@ -928,7 +699,7 @@ export function StudyStage({
               role="tab"
               aria-selected={mode === m.id}
               onClick={() => onModeChange(m.id)}
-              className={`min-h-[38px] flex-1 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 lg:flex-none lg:px-3.5 ${
+              className={`min-h-[38px] flex-1 rounded-md px-3.5 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap lg:flex-none ${
                 mode === m.id ? 'bg-surface text-ink shadow-xs' : 'text-ink-muted hover:text-ink'
               }`}
             >
@@ -938,179 +709,79 @@ export function StudyStage({
         </div>
       </div>
 
-      {/* Main Two-Zone Study Layout */}
-      <div className="mt-4 grid gap-5 lg:mt-6 lg:grid-cols-12 lg:items-start">
-        {/* LEFT / MAIN STAGE */}
+      <div className="grid gap-5 lg:grid-cols-12 lg:items-start">
+        {/* MAIN STAGE */}
         <div className="space-y-4 lg:col-span-8">
-          {/* Smooth GPU hairline progress bar */}
           <div className="h-1 w-full overflow-hidden rounded-full bg-line">
             <div
-              className="h-full bg-accent transition-transform duration-200 origin-left gpu-layer"
+              className="gpu-layer h-full origin-left bg-accent transition-transform duration-200"
               style={{transform: `scaleX(${Math.max(progressPct, 2) / 100})`}}
             />
           </div>
 
-          {/* Primary Study Surface — NEVER remounted on mistake so typing stays at 120fps */}
           <section
             ref={stageBoxRef}
-            className={`gpu-layer rounded-2xl border bg-surface p-4 transition-colors duration-100 sm:p-6 ${
+            className={`gpu-layer rounded-2xl border bg-surface p-4 transition-colors sm:p-6 ${
               completedCurr ? 'border-emerald-300' : 'border-line'
             }`}
           >
-            {/* Cue row: Vietnamese Meaning + Audio */}
+            {/* Prompt / Cue */}
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0 flex-1">
                 <div className="text-[11px] font-medium text-ink-subtle sm:text-xs">
-                  Nghĩa tiếng Việt
+                  {isVi ? 'Gợi ý ý chính' : 'Nghĩa tiếng Việt'}
                 </div>
                 <p className="mt-1 text-[16px] font-medium leading-relaxed text-ink sm:text-[18px]">
                   {translation}
                 </p>
               </div>
-              <div className="flex items-center gap-1.5 shrink-0">
-                <button
-                  type="button"
-                  onClick={() => speakEnglish(current.english, settings.speechRate)}
-                  title="Nghe phát âm (Alt + L)"
-                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-line bg-canvas px-3 py-2 text-xs font-semibold text-ink transition-colors hover:border-accent hover:text-accent whitespace-nowrap shrink-0"
-                >
-                  <Volume2 className="h-4 w-4" />
-                  <span className="hidden sm:inline">Nghe</span>
-                </button>
-                <select
-                  aria-label="Tốc độ đọc"
-                  value={settings.speechRate}
-                  onChange={(e) => onUpdateSettings({speechRate: Number(e.target.value)})}
-                  className="min-h-[40px] rounded-lg border border-line bg-canvas px-2 py-2 font-mono text-xs text-ink-muted hover:text-ink focus:border-accent focus:outline-none"
-                >
-                  <option value={0.75}>0.75x</option>
-                  <option value={1}>1.0x</option>
-                  <option value={1.2}>1.2x</option>
-                </select>
-              </div>
+              {!isVi && (
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => speakEnglish(current.english, settings.speechRate)}
+                    className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-line bg-canvas px-3 py-2 text-xs font-semibold text-ink hover:border-accent hover:text-accent whitespace-nowrap"
+                  >
+                    <Volume2 className="h-4 w-4" />
+                    <span className="hidden sm:inline">Nghe</span>
+                  </button>
+                  <select
+                    aria-label="Tốc độ đọc"
+                    value={settings.speechRate}
+                    onChange={(e) => onUpdateSettings({speechRate: Number(e.target.value)})}
+                    className="min-h-[40px] rounded-lg border border-line bg-canvas px-2 font-mono text-xs text-ink-muted"
+                  >
+                    <option value={0.75}>0.75x</option>
+                    <option value={1}>1.0x</option>
+                    <option value={1.2}>1.2x</option>
+                  </select>
+                </div>
+              )}
             </div>
 
             <div className="my-4 border-t border-line" />
 
-            {/* ================= MODE 1: CHARACTER BY CHARACTER ================= */}
-            {mode === 'char' && (
-              <div>
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-xs font-medium text-ink-subtle">
-                    Chạm vào khung và gõ từng chữ
-                  </span>
-                  <div className="flex flex-wrap items-center gap-1 text-xs">
-                    <button
-                      type="button"
-                      onClick={() => setShowInlineGloss((g) => !g)}
-                      className={`rounded px-2 py-1 text-xs font-medium transition-colors whitespace-nowrap ${
-                        showInlineGloss ? 'bg-ok-soft text-ok' : 'text-ink-subtle hover:text-ink'
-                      }`}
-                    >
-                      {showInlineGloss ? 'Nghĩa trên từ: Bật' : 'Nghĩa trên từ: Tắt'}
-                    </button>
-                    {[
-                      {id: 'ghost' as HintLevel, label: 'Mờ'},
-                      {id: 'first-letter' as HintLevel, label: 'Chữ đầu'},
-                      {id: 'hidden' as HintLevel, label: 'Ẩn'},
-                    ].map((opt) => (
-                      <button
-                        key={opt.id}
-                        type="button"
-                        onClick={() => onUpdateSettings({hintLevel: opt.id})}
-                        className={`rounded px-2 py-1 text-xs font-medium transition-colors whitespace-nowrap ${
-                          settings.hintLevel === opt.id
-                            ? 'bg-accent-soft text-accent'
-                            : 'text-ink-subtle hover:text-ink'
-                        }`}
-                      >
-                        {opt.label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Clickable typing stage with ruby Vietnamese meanings directly above phrases */}
-                <div
-                  ref={charBoxRef}
-                  onClick={() => charInputRef.current?.focus()}
-                  className="gpu-layer relative mt-2.5 min-h-[112px] cursor-text rounded-xl border border-line bg-canvas px-3.5 py-4 transition-colors duration-75 focus-within:border-accent focus-within:bg-surface data-[error=1]:border-err data-[error=1]:bg-err-soft sm:px-4 sm:py-5"
-                >
-                  <input
-                    ref={charInputRef}
-                    type="text"
-                    inputMode="text"
-                    enterKeyHint="next"
-                    value={charTyped}
-                    onChange={(e) => handleCharChange(e.target.value)}
-                    disabled={completedCurr}
-                    autoComplete="off"
-                    autoCorrect="off"
-                    autoCapitalize="off"
-                    spellCheck={false}
-                    aria-label="Ô gõ từng ký tự tiếng Anh"
-                    className="absolute inset-0 h-full w-full cursor-text text-base opacity-0"
-                  />
-
-                  <RubyCharDisplay
-                    segments={glossSegments}
-                    target={target}
-                    charTypedLen={charTyped.length}
-                    charGuideText={charGuideText}
-                    hintLevel={settings.hintLevel}
-                    peekActive={peekActive}
-                    completedCurr={completedCurr}
-                    showGloss={showInlineGloss}
-                  />
-                </div>
-
-                {charError && !completedCurr && (
-                  <div
-                    role="alert"
-                    className="mt-2.5 rounded-lg border border-red-200 bg-err-soft px-3.5 py-2 text-xs sm:text-sm"
-                  >
-                    <div className="flex items-center gap-1.5 font-semibold text-err">
-                      <X className="h-4 w-4 shrink-0" />
-                      <span>
-                        Sai “{charError.actualChar}” — cần gõ “{charError.expectedChar}”
-                      </span>
-                    </div>
-                    <div className="mt-1 font-mono text-xs break-all">
-                      {getCharDiff(target, charError.typed).map((d, i) => (
-                        <span
-                          key={i}
-                          className={
-                            d.status === 'correct'
-                              ? 'text-ok'
-                              : 'rounded-[2px] bg-red-200 px-0.5 font-semibold text-err underline'
-                          }
-                        >
-                          {d.char}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </div>
-            )}
-
-            {/* ================= MODE 2: WORD BY WORD ================= */}
+            {/* MODE 1: WORD BY WORD */}
             {mode === 'word' && (
               <div>
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-xs font-medium text-ink-subtle">
-                    Gõ từng từ + nhấn Space/Enter
+                  <span className="text-xs text-ink-subtle">
+                    {isVi
+                      ? 'Gõ từng từ tiếng Việt rồi nhấn Space / Enter (an toàn Telex/VNI)'
+                      : 'Gõ từng từ rồi nhấn Space / Enter'}
                   </span>
                   <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setShowInlineGloss((g) => !g)}
-                      className={`rounded px-2 py-1 text-xs font-medium whitespace-nowrap ${
-                        showInlineGloss ? 'bg-ok-soft text-ok' : 'text-ink-subtle hover:text-ink'
-                      }`}
-                    >
-                      {showInlineGloss ? 'Nghĩa trên từ: Bật' : 'Nghĩa trên từ: Tắt'}
-                    </button>
+                    {!isVi && (
+                      <button
+                        type="button"
+                        onClick={() => setShowInlineGloss((g) => !g)}
+                        className={`rounded px-2 py-1 text-xs font-medium whitespace-nowrap ${
+                          showInlineGloss ? 'bg-ok-soft text-ok' : 'text-ink-subtle hover:text-ink'
+                        }`}
+                      >
+                        {showInlineGloss ? 'Nghĩa trên từ: Bật' : 'Nghĩa trên từ: Tắt'}
+                      </button>
+                    )}
                     <span className="font-mono text-xs text-ink-subtle tabular-nums">
                       {wordLocked.trim() ? wordLocked.trim().split(/\s+/).length : 0}/
                       {target.split(/\s+/).filter(Boolean).length} từ
@@ -1118,47 +789,59 @@ export function StudyStage({
                   </div>
                 </div>
 
-                {/* Locked words rendered with faint Vietnamese meanings above each word/phrase */}
-                <div className="mt-2.5 min-h-[92px] rounded-xl border border-line bg-canvas px-3.5 py-4 sm:px-4">
+                {/* Locked words with faint Vietnamese glosses for EN */}
+                <div className="mt-2.5 min-h-[88px] rounded-xl border border-line bg-canvas px-3.5 py-4 sm:px-4">
                   {lockedLen > 0 ? (
-                    <div className="flex flex-wrap items-end gap-y-2 leading-tight">
-                      {glossSegments
-                        .filter((seg) => seg.start < lockedLen)
-                        .map((seg) => {
-                          if (/^\s+$/.test(seg.text)) {
+                    isVi ? (
+                      <p className="font-serif text-lg leading-relaxed text-ok sm:text-xl">
+                        {wordLocked}
+                        {!completedCurr && (
+                          <span className="ml-1 inline-block h-5 w-0.5 bg-accent align-middle animate-caret" />
+                        )}
+                      </p>
+                    ) : (
+                      <div className="flex flex-wrap items-end gap-y-2 leading-tight">
+                        {glossSegments
+                          .filter((seg) => seg.start < lockedLen)
+                          .map((seg) => {
+                            if (/^\s+$/.test(seg.text)) {
+                              return (
+                                <span key={seg.id} className="inline-block w-[0.5em]">
+                                  {' '}
+                                </span>
+                              );
+                            }
+                            const shownText = seg.text.slice(0, Math.max(0, lockedLen - seg.start));
                             return (
-                              <span key={seg.id} className="inline-block w-[0.5em]">
-                                {' '}
+                              <span
+                                key={seg.id}
+                                className="mr-[0.06em] inline-flex flex-col items-start justify-end"
+                              >
+                                {showInlineGloss && (
+                                  <span className="mb-0.5 min-h-[14px] max-w-[180px] truncate font-sans text-[10px] font-medium leading-[14px] text-emerald-700/75">
+                                    {seg.meaning ?? '\u00A0'}
+                                  </span>
+                                )}
+                                <span className="font-serif text-lg text-ok sm:text-xl">
+                                  {shownText}
+                                </span>
                               </span>
                             );
-                          }
-                          const shownText = seg.text.slice(0, Math.max(0, lockedLen - seg.start));
-                          return (
-                            <span
-                              key={seg.id}
-                              className="mr-[0.06em] inline-flex flex-col items-start justify-end align-bottom"
-                            >
-                              {showInlineGloss && (
-                                <span className="mb-0.5 min-h-[14px] max-w-[180px] truncate font-sans text-[10px] font-medium leading-[14px] text-emerald-700/75">
-                                  {seg.meaning ?? '\u00A0'}
-                                </span>
-                              )}
-                              <span className="font-serif text-lg text-ok sm:text-xl">
-                                {shownText}
-                              </span>
-                            </span>
-                          );
-                        })}
-                      {!completedCurr && (
-                        <span className="mb-1 ml-1 inline-block h-5 w-0.5 bg-accent animate-caret" />
-                      )}
-                    </div>
+                          })}
+                        {!completedCurr && (
+                          <span className="mb-1 ml-1 inline-block h-5 w-0.5 bg-accent animate-caret" />
+                        )}
+                      </div>
+                    )
                   ) : (
-                    <span className="font-sans text-sm text-ink-subtle">
-                      Gõ từ đầu tiên ở ô bên dưới — nghĩa mờ sẽ hiện ngay trên đầu mỗi từ đúng.
+                    <span className="text-sm text-ink-subtle">
+                      {isVi
+                        ? 'Gõ từ đầu tiên của câu ở ô bên dưới...'
+                        : 'Gõ từ đầu tiên — nghĩa mờ sẽ hiện trên đầu mỗi từ đúng.'}
                     </span>
                   )}
-                  {(peekActive || settings.hintLevel === 'first-letter') && !completedCurr && (
+
+                  {(peekActive || showFirstLetterHint) && !completedCurr && (
                     <div className="mt-2.5 border-t border-line pt-2 font-mono text-xs text-ink-subtle">
                       {peekActive ? target : getFirstLetterHint(target)}
                     </div>
@@ -1173,9 +856,17 @@ export function StudyStage({
                       inputMode="text"
                       enterKeyHint="next"
                       value={wordInput}
+                      onCompositionStart={() => setIsComposing(true)}
+                      onCompositionEnd={(e) => {
+                        setIsComposing(false);
+                        const val = e.currentTarget.value;
+                        if (val.endsWith(' ') && val.trim()) {
+                          submitCurrentWord(val);
+                        }
+                      }}
                       onChange={(e) => {
                         const val = e.target.value;
-                        if (val.endsWith(' ') && val.trim().length > 0) {
+                        if (!isComposing && val.endsWith(' ') && val.trim().length > 0) {
                           submitCurrentWord(val);
                         } else {
                           setWordInput(val);
@@ -1183,6 +874,7 @@ export function StudyStage({
                         }
                       }}
                       onKeyDown={(e) => {
+                        if (isComposing) return;
                         if (e.key === 'Enter' || e.key === ' ') {
                           if (wordInput.trim()) {
                             e.preventDefault();
@@ -1235,13 +927,110 @@ export function StudyStage({
               </div>
             )}
 
-            {/* ================= MODE 3: CLOZE FILL-IN-THE-BLANK ================= */}
+            {/* MODE 2: REWRITE FULL SENTENCE */}
+            {mode === 'rewrite' && (
+              <div>
+                <div className="flex items-center justify-between gap-2 text-xs text-ink-subtle">
+                  <span>Nhớ ý gợi ý và viết lại cả câu</span>
+                  <span className="font-mono tabular-nums">
+                    {target.split(/\s+/).filter(Boolean).length} từ
+                  </span>
+                </div>
+
+                {(showFirstLetterHint || peekActive) && !completedCurr && (
+                  <div className="mt-2.5 rounded-lg border border-line bg-canvas px-3.5 py-2.5 font-mono text-xs leading-relaxed text-ink-muted sm:text-sm">
+                    {peekActive ? target : getFirstLetterHint(target)}
+                  </div>
+                )}
+
+                <textarea
+                  ref={rewriteInputRef}
+                  value={rewriteInput}
+                  enterKeyHint="done"
+                  onChange={(e) => setRewriteInput(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' && !e.shiftKey) {
+                      e.preventDefault();
+                      submitRewrite();
+                    }
+                  }}
+                  disabled={completedCurr}
+                  rows={3}
+                  autoComplete="off"
+                  autoCorrect="off"
+                  autoCapitalize="off"
+                  spellCheck={false}
+                  placeholder={isVi ? 'Viết lại câu tiếng Việt...' : 'Viết lại câu tiếng Anh...'}
+                  className={`mt-2.5 w-full rounded-xl border bg-canvas px-3.5 py-3 font-serif text-base leading-relaxed text-ink placeholder:font-sans placeholder:text-sm placeholder:text-ink-subtle focus:bg-surface focus:outline-none sm:text-lg ${
+                    completedCurr
+                      ? 'border-emerald-300 bg-ok-soft text-ok'
+                      : 'border-line focus:border-accent'
+                  }`}
+                />
+
+                {!completedCurr && (
+                  <div className="mt-3 flex items-center justify-between gap-2">
+                    <span className="hidden text-xs text-ink-subtle sm:inline">
+                      Nhấn Enter để kiểm tra
+                    </span>
+                    <button
+                      type="button"
+                      onClick={submitRewrite}
+                      className="min-h-[44px] w-full rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-white hover:bg-accent-hover sm:w-auto whitespace-nowrap"
+                    >
+                      Kiểm tra câu
+                    </button>
+                  </div>
+                )}
+
+                {rewriteError && !completedCurr && (
+                  <div
+                    role="alert"
+                    className="mt-3 space-y-2 rounded-lg border border-red-200 bg-err-soft p-3.5 text-xs sm:text-sm"
+                  >
+                    <div className="flex items-center gap-1.5 font-semibold text-err">
+                      <X className="h-4 w-4 shrink-0" />
+                      <span>
+                        {settings.strictRewriteReset
+                          ? 'Sai rồi — gõ lại từ đầu'
+                          : 'Chưa khớp — xem khác biệt ngay bên dưới'}
+                      </span>
+                    </div>
+                    <div className="space-y-1.5 text-xs">
+                      <div>
+                        <span className="mr-1.5 font-medium text-ink-subtle">Bạn viết:</span>
+                        <span className="font-mono text-sm">
+                          {getWordDiff(target, rewriteError).map((w, idx) => (
+                            <span
+                              key={idx}
+                              className={`mr-1.5 inline-block ${
+                                w.status === 'correct'
+                                  ? 'text-ok'
+                                  : w.status === 'missing'
+                                    ? 'rounded bg-amber-100 px-1 text-warn italic'
+                                    : 'rounded bg-red-200 px-1 text-err underline'
+                              }`}
+                            >
+                              {w.status === 'missing' ? `[thiếu: ${w.word}]` : w.word}
+                            </span>
+                          ))}
+                        </span>
+                      </div>
+                      <div>
+                        <span className="mr-1.5 font-medium text-ink-subtle">Đáp án:</span>
+                        <span className="font-serif text-sm font-medium text-ok">{target}</span>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* MODE 3: CLOZE */}
             {mode === 'cloze' && (
               <div>
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-xs font-medium text-ink-subtle">
-                    Điền từ còn thiếu (có nghĩa mờ phía trên)
-                  </span>
+                  <span className="text-xs text-ink-subtle">Điền các từ còn thiếu</span>
                   <div className="flex items-center gap-1 text-xs">
                     {[
                       {v: 0.3 as const, label: '30%'},
@@ -1273,8 +1062,8 @@ export function StudyStage({
                     if (!tok.isBlank) {
                       return (
                         <span key={tok.id} className="inline-flex flex-col items-start justify-end">
-                          {showInlineGloss && (
-                            <span className="mb-0.5 min-h-[14px] max-w-[120px] truncate font-sans text-[10px] font-medium leading-[14px] text-ink-subtle/60">
+                          {!isVi && showInlineGloss && (
+                            <span className="mb-0.5 min-h-[14px] max-w-[120px] truncate font-sans text-[10px] leading-[14px] text-ink-subtle/60">
                               {meaning ?? '\u00A0'}
                             </span>
                           )}
@@ -1289,9 +1078,9 @@ export function StudyStage({
 
                     return (
                       <span key={tok.id} className="inline-flex flex-col items-start justify-end">
-                        {showInlineGloss && (
+                        {!isVi && showInlineGloss && (
                           <span
-                            className={`mb-0.5 min-h-[14px] max-w-[140px] truncate font-sans text-[10px] font-medium leading-[14px] ${
+                            className={`mb-0.5 min-h-[14px] max-w-[140px] truncate font-sans text-[10px] leading-[14px] ${
                               isRight ? 'text-emerald-700/75' : 'text-accent/70'
                             }`}
                           >
@@ -1337,132 +1126,6 @@ export function StudyStage({
               </div>
             )}
 
-            {/* ================= MODE 4: REWRITE FROM SCRATCH ================= */}
-            {mode === 'rewrite' && (
-              <div>
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-xs font-medium text-ink-subtle">
-                    Nhớ nghĩa tiếng Việt và viết lại cả câu
-                  </span>
-                  <span className="font-mono text-xs text-ink-subtle tabular-nums">
-                    {target.split(/\s+/).filter(Boolean).length} từ
-                  </span>
-                </div>
-
-                {(showFirstLetterHint || peekActive) && !completedCurr && (
-                  <div className="mt-2.5 rounded-lg border border-line bg-canvas px-3.5 py-2.5 font-mono text-xs leading-relaxed text-ink-muted sm:text-sm">
-                    {peekActive ? target : getFirstLetterHint(target)}
-                  </div>
-                )}
-
-                <textarea
-                  ref={rewriteInputRef}
-                  value={rewriteInput}
-                  enterKeyHint="done"
-                  onChange={(e) => setRewriteInput(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' && !e.shiftKey) {
-                      e.preventDefault();
-                      submitRewrite();
-                    }
-                  }}
-                  disabled={completedCurr}
-                  rows={3}
-                  autoComplete="off"
-                  autoCorrect="off"
-                  autoCapitalize="off"
-                  spellCheck={false}
-                  placeholder="Viết lại cả câu tiếng Anh rồi nhấn Enter..."
-                  className={`mt-2.5 w-full rounded-xl border bg-canvas px-3.5 py-3 font-serif text-base leading-relaxed text-ink placeholder:font-sans placeholder:text-sm placeholder:text-ink-subtle focus:bg-surface focus:outline-none sm:text-lg ${
-                    completedCurr
-                      ? 'border-emerald-300 bg-ok-soft text-ok'
-                      : 'border-line focus:border-accent'
-                  }`}
-                />
-
-                {/* When completed in Rewrite mode, show ruby meanings above every phrase to lock memory */}
-                {completedCurr && showInlineGloss && (
-                  <div className="mt-2.5 flex flex-wrap items-end gap-y-2 rounded-lg border border-emerald-200 bg-ok-soft/60 px-3 py-2.5">
-                    {glossSegments.map((seg) => {
-                      if (/^\s+$/.test(seg.text)) {
-                        return (
-                          <span key={seg.id} className="inline-block w-[0.5em]">
-                            {' '}
-                          </span>
-                        );
-                      }
-                      return (
-                        <span key={seg.id} className="inline-flex flex-col items-start justify-end">
-                          <span className="mb-0.5 min-h-[13px] max-w-[160px] truncate font-sans text-[10px] leading-[13px] text-emerald-700/75">
-                            {seg.meaning ?? '\u00A0'}
-                          </span>
-                          <span className="font-serif text-sm text-ok sm:text-base">{seg.text}</span>
-                        </span>
-                      );
-                    })}
-                  </div>
-                )}
-
-                {!completedCurr && (
-                  <div className="mt-3 flex items-center justify-between gap-2">
-                    <span className="hidden text-xs text-ink-subtle sm:inline">
-                      Nhấn <kbd className="rounded border border-line bg-canvas px-1.5 py-0.5 font-mono text-[11px]">Enter</kbd> để kiểm tra
-                    </span>
-                    <button
-                      type="button"
-                      onClick={submitRewrite}
-                      className="min-h-[44px] w-full rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-white hover:bg-accent-hover sm:w-auto whitespace-nowrap shrink-0"
-                    >
-                      Kiểm tra câu
-                    </button>
-                  </div>
-                )}
-
-                {rewriteError && !completedCurr && (
-                  <div
-                    role="alert"
-                    className="mt-3 space-y-2 rounded-lg border border-red-200 bg-err-soft p-3.5 text-xs sm:text-sm"
-                  >
-                    <div className="flex items-center gap-1.5 font-semibold text-err">
-                      <X className="h-4 w-4 shrink-0" />
-                      <span>
-                        {settings.strictRewriteReset
-                          ? 'Sai rồi — gõ lại từ đầu'
-                          : 'Chưa khớp — xem khác biệt ngay bên dưới'}
-                      </span>
-                    </div>
-
-                    <div className="space-y-1.5 text-xs">
-                      <div>
-                        <span className="mr-1.5 font-medium text-ink-subtle">Bạn viết:</span>
-                        <span className="font-mono text-sm">
-                          {getWordDiff(target, rewriteError).map((w, idx) => (
-                            <span
-                              key={idx}
-                              className={`mr-1.5 inline-block ${
-                                w.status === 'correct'
-                                  ? 'text-ok'
-                                  : w.status === 'missing'
-                                    ? 'rounded bg-amber-100 px-1 text-warn italic'
-                                    : 'rounded bg-red-200 px-1 text-err underline'
-                              }`}
-                            >
-                              {w.status === 'missing' ? `[thiếu: ${w.word}]` : w.word}
-                            </span>
-                          ))}
-                        </span>
-                      </div>
-                      <div>
-                        <span className="mr-1.5 font-medium text-ink-subtle">Đáp án:</span>
-                        <span className="font-serif text-sm font-medium text-ok">{target}</span>
-                      </div>
-                    </div>
-                  </div>
-                )}
-              </div>
-            )}
-
-            {/* Completion Banner */}
             {completedCurr && (
               <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-200 bg-ok-soft px-3.5 py-2.5 animate-fade-up">
                 <div className="flex items-center gap-2 text-sm font-semibold text-ok">
@@ -1472,7 +1135,7 @@ export function StudyStage({
                 <button
                   type="button"
                   onClick={goNextSentence}
-                  className="inline-flex min-h-[38px] items-center gap-1 rounded-lg bg-ok px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-emerald-800 whitespace-nowrap shrink-0"
+                  className="inline-flex min-h-[38px] items-center gap-1 rounded-lg bg-ok px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-emerald-800 whitespace-nowrap"
                 >
                   {sentenceIdx < sentences.length - 1 ? 'Câu tiếp theo' : 'Xem kết quả'}
                   <ChevronRight className="h-3.5 w-3.5" />
@@ -1480,15 +1143,14 @@ export function StudyStage({
               </div>
             )}
 
-            {/* Mobile-friendly Action Toolbar */}
+            {/* Action Toolbar */}
             <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3.5">
               <div className="flex flex-wrap items-center gap-1.5">
                 <button
                   type="button"
                   onClick={handleSmartHint}
                   disabled={completedCurr}
-                  title="Gợi ý (Alt + H)"
-                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-line bg-surface px-3 py-1.5 text-xs font-medium text-ink transition-colors hover:bg-surface-subtle disabled:opacity-50 whitespace-nowrap shrink-0"
+                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-line bg-surface px-3 py-1.5 text-xs font-medium text-ink hover:bg-surface-subtle disabled:opacity-50 whitespace-nowrap"
                 >
                   <Lightbulb className="h-3.5 w-3.5 text-warn" />
                   Gợi ý
@@ -1496,7 +1158,7 @@ export function StudyStage({
                 <button
                   type="button"
                   onClick={() => setPeekActive((p) => !p)}
-                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-line bg-surface px-3 py-1.5 text-xs font-medium text-ink transition-colors hover:bg-surface-subtle whitespace-nowrap shrink-0"
+                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-line bg-surface px-3 py-1.5 text-xs font-medium text-ink hover:bg-surface-subtle whitespace-nowrap"
                 >
                   {peekActive ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
                   {peekActive ? 'Ẩn gốc' : 'Xem gốc'}
@@ -1505,7 +1167,7 @@ export function StudyStage({
                   type="button"
                   onClick={handleExplain}
                   disabled={isExplaining}
-                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-line bg-surface px-3 py-1.5 text-xs font-medium text-ink transition-colors hover:bg-surface-subtle disabled:opacity-60 whitespace-nowrap shrink-0"
+                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-line bg-surface px-3 py-1.5 text-xs font-medium text-ink hover:bg-surface-subtle disabled:opacity-60 whitespace-nowrap"
                 >
                   {isExplaining ? (
                     <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -1515,23 +1177,21 @@ export function StudyStage({
                   Phân tích
                 </button>
               </div>
-
               <div className="flex items-center gap-1.5">
                 <button
                   type="button"
                   onClick={goPrevSentence}
                   disabled={sentenceIdx === 0}
                   aria-label="Câu trước"
-                  className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg border border-line bg-surface text-ink-muted hover:bg-surface-subtle hover:text-ink disabled:opacity-40"
+                  className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg border border-line bg-surface text-ink-muted hover:text-ink disabled:opacity-40"
                 >
                   <ChevronLeft className="h-4 w-4" />
                 </button>
                 <button
                   type="button"
                   onClick={resetPerSentence}
-                  title="Làm lại câu này"
-                  aria-label="Làm lại câu này"
-                  className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg border border-line bg-surface text-ink-muted hover:bg-surface-subtle hover:text-ink"
+                  aria-label="Làm lại câu"
+                  className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg border border-line bg-surface text-ink-muted hover:text-ink"
                 >
                   <RotateCcw className="h-4 w-4" />
                 </button>
@@ -1539,7 +1199,7 @@ export function StudyStage({
                   type="button"
                   onClick={goNextSentence}
                   aria-label="Câu tiếp theo"
-                  className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg border border-line bg-surface text-ink-muted hover:bg-surface-subtle hover:text-ink"
+                  className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg border border-line bg-surface text-ink-muted hover:text-ink"
                 >
                   <ChevronRight className="h-4 w-4" />
                 </button>
@@ -1547,16 +1207,15 @@ export function StudyStage({
             </div>
           </section>
 
-          {/* Explain Error / Result */}
           {explainError && (
-            <div className="rounded-xl border border-red-200 bg-err-soft px-4 py-3 text-sm text-err">
+            <div className="rounded-xl border border-red-200 bg-err-soft px-4 py-3 text-xs text-err">
               {explainError}
             </div>
           )}
 
           {currExplain && (
             <section className="rounded-xl border border-line bg-surface p-4 sm:p-5 animate-fade-up">
-              <h2 className="text-sm font-semibold text-ink">Phân tích giúp nhớ nhanh</h2>
+              <h3 className="text-sm font-semibold text-ink">Phân tích giúp nhớ nhanh</h3>
               <p className="mt-2 font-mono text-xs leading-relaxed text-ink-muted">
                 {currExplain.structure}
               </p>
@@ -1575,12 +1234,12 @@ export function StudyStage({
             </section>
           )}
 
-          {/* Mobile Collapsible Drawer for Sentence List + Settings */}
+          {/* Mobile Drawer */}
           <div className="lg:hidden">
             <button
               type="button"
               onClick={() => setMobileDrawerOpen((o) => !o)}
-              className="flex min-h-[46px] w-full items-center justify-between rounded-xl border border-line bg-surface px-4 text-sm font-semibold text-ink"
+              className="flex min-h-[44px] w-full items-center justify-between rounded-xl border border-line bg-surface px-4 text-sm font-semibold text-ink"
             >
               <span>
                 Danh sách câu & tùy chọn ({sentenceIdx + 1}/{sentences.length})
@@ -1591,9 +1250,8 @@ export function StudyStage({
                 <ChevronDown className="h-4 w-4 text-ink-muted" />
               )}
             </button>
-
             {mobileDrawerOpen && (
-              <div className="mt-3 space-y-4 rounded-xl border border-line bg-surface p-4 animate-fade-up">
+              <div className="mt-3 space-y-3 rounded-xl border border-line bg-surface p-4 animate-fade-up">
                 <SentenceRoadmap
                   lessonId={lesson.id}
                   sentences={sentences}
@@ -1602,39 +1260,22 @@ export function StudyStage({
                   masteryMap={masteryMap}
                   onJump={handleJumpSentence}
                 />
-                <div className="border-t border-line pt-3 divide-y divide-line">
+                <div className="divide-y divide-line border-t border-line pt-2">
                   {[
-                    {
-                      key: 'autoAdvance' as const,
-                      label: 'Tự chuyển câu khi đúng',
-                      checked: settings.autoAdvance,
-                    },
-                    {
-                      key: 'autoSpeakOnNext' as const,
-                      label: 'Tự đọc câu mới',
-                      checked: settings.autoSpeakOnNext,
-                    },
-                    {
-                      key: 'strictPunctuation' as const,
-                      label: 'Kiểm tra chặt dấu câu',
-                      checked: settings.strictPunctuation,
-                    },
-                    {
-                      key: 'strictRewriteReset' as const,
-                      label: 'Xóa gõ lại khi sai (Viết lại)',
-                      checked: settings.strictRewriteReset,
-                    },
+                    {key: 'autoAdvance' as const, label: 'Tự chuyển câu khi đúng', checked: settings.autoAdvance},
+                    {key: 'strictPunctuation' as const, label: 'Kiểm tra chặt dấu câu', checked: settings.strictPunctuation},
+                    {key: 'strictRewriteReset' as const, label: 'Xóa gõ lại khi sai (Cả câu)', checked: settings.strictRewriteReset},
                   ].map((item) => (
                     <label
                       key={item.key}
-                      className="flex min-h-[44px] cursor-pointer items-center justify-between gap-3 text-sm text-ink-muted"
+                      className="flex min-h-[42px] cursor-pointer items-center justify-between text-xs text-ink-muted"
                     >
                       <span>{item.label}</span>
                       <input
                         type="checkbox"
                         checked={item.checked}
                         onChange={(e) => onUpdateSettings({[item.key]: e.target.checked})}
-                        className="h-5 w-5 rounded border-line-strong text-accent accent-accent"
+                        className="h-4 w-4 accent-accent"
                       />
                     </label>
                   ))}
@@ -1643,16 +1284,15 @@ export function StudyStage({
             )}
           </div>
 
-          {/* Vocabulary card strip */}
           {lesson.vocabulary.length > 0 && (
             <section className="rounded-xl border border-line bg-surface p-4 sm:p-5">
               <button
                 type="button"
                 onClick={() => setShowVocabPanel((v) => !v)}
-                className="flex min-h-[36px] w-full items-center justify-between text-left"
+                className="flex min-h-[34px] w-full items-center justify-between text-left"
               >
                 <span className="text-sm font-semibold text-ink">
-                  Cụm từ cần nhớ trong bài ({lesson.vocabulary.length})
+                  Từ khóa & cụm từ trong bài ({lesson.vocabulary.length})
                 </span>
                 <span className="text-xs font-medium text-accent">
                   {showVocabPanel ? 'Thu gọn' : 'Mở xem'}
@@ -1666,14 +1306,18 @@ export function StudyStage({
                       className="flex flex-wrap items-baseline justify-between gap-2 py-2.5 text-sm"
                     >
                       <div className="flex items-baseline gap-2">
-                        <button
-                          type="button"
-                          onClick={() => speakEnglish(v.term, settings.speechRate)}
-                          className="inline-flex items-center gap-1 font-serif font-semibold text-accent hover:underline"
-                        >
-                          <Volume2 className="h-3.5 w-3.5" />
-                          {v.term}
-                        </button>
+                        {isVi ? (
+                          <strong className="font-serif text-accent">{v.term}</strong>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => speakEnglish(v.term, settings.speechRate)}
+                            className="inline-flex items-center gap-1 font-serif font-semibold text-accent hover:underline"
+                          >
+                            <Volume2 className="h-3.5 w-3.5" />
+                            {v.term}
+                          </button>
+                        )}
                         <span className="text-ink">— {v.meaning}</span>
                       </div>
                       {v.note && <span className="text-xs text-ink-subtle">{v.note}</span>}
@@ -1685,38 +1329,30 @@ export function StudyStage({
           )}
         </div>
 
-        {/* RIGHT DESKTOP SIDEBAR */}
+        {/* DESKTOP SIDEBAR */}
         <aside className="hidden space-y-5 lg:col-span-4 lg:block">
           <section className="rounded-xl border border-line bg-surface p-5">
-            <h2 className="text-sm font-semibold text-ink">Kết quả phiên học</h2>
+            <h3 className="text-sm font-semibold text-ink">Kết quả phiên học</h3>
             <div className="mt-3 grid grid-cols-3 gap-3 border-t border-line pt-3">
               <div>
-                <div className="font-mono text-xl font-semibold text-ink tabular-nums">
-                  {accuracy}%
-                </div>
+                <div className="font-mono text-xl font-semibold text-ink tabular-nums">{accuracy}%</div>
                 <div className="text-[11px] text-ink-subtle">Chính xác</div>
               </div>
               <div>
-                <div className="font-mono text-xl font-semibold text-ink tabular-nums">
-                  {wpm}
-                </div>
-                <div className="text-[11px] text-ink-subtle">Từ / phút</div>
+                <div className="font-mono text-xl font-semibold text-ink tabular-nums">{wpm}</div>
+                <div className="text-[11px] text-ink-subtle">Từ/phút</div>
               </div>
               <div>
-                <div className="font-mono text-xl font-semibold text-ink tabular-nums">
-                  {streak}
-                </div>
+                <div className="font-mono text-xl font-semibold text-ink tabular-nums">{streak}</div>
                 <div className="text-[11px] text-ink-subtle">Chuỗi đúng</div>
               </div>
             </div>
           </section>
 
           <section className="rounded-xl border border-line bg-surface p-5">
-            <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-line">
-              <h2 className="text-sm font-semibold text-ink">Danh sách câu</h2>
-              <span className="font-mono text-xs text-ink-subtle tabular-nums">
-                K · T · Đ · V
-              </span>
+            <div className="flex items-center justify-between border-b border-line pb-2.5">
+              <h3 className="text-sm font-semibold text-ink">Danh sách câu</h3>
+              <span className="font-mono text-xs text-ink-subtle">T · C · Đ</span>
             </div>
             <div className="mt-1">
               <SentenceRoadmap
@@ -1731,29 +1367,12 @@ export function StudyStage({
           </section>
 
           <section className="rounded-xl border border-line bg-surface p-5">
-            <h2 className="text-sm font-semibold text-ink">Tùy chọn luyện tập</h2>
-            <div className="mt-3 divide-y divide-line border-t border-line text-sm">
+            <h3 className="text-sm font-semibold text-ink">Tùy chọn luyện tập</h3>
+            <div className="mt-3 divide-y divide-line border-t border-line">
               {[
-                {
-                  key: 'autoAdvance' as const,
-                  label: 'Tự chuyển câu khi gõ đúng',
-                  checked: settings.autoAdvance,
-                },
-                {
-                  key: 'autoSpeakOnNext' as const,
-                  label: 'Tự đọc câu khi mở câu mới',
-                  checked: settings.autoSpeakOnNext,
-                },
-                {
-                  key: 'strictPunctuation' as const,
-                  label: 'Kiểm tra chặt dấu câu',
-                  checked: settings.strictPunctuation,
-                },
-                {
-                  key: 'strictRewriteReset' as const,
-                  label: 'Xóa gõ lại từ đầu khi sai (Viết lại)',
-                  checked: settings.strictRewriteReset,
-                },
+                {key: 'autoAdvance' as const, label: 'Tự chuyển câu khi đúng', checked: settings.autoAdvance},
+                {key: 'strictPunctuation' as const, label: 'Kiểm tra chặt dấu câu', checked: settings.strictPunctuation},
+                {key: 'strictRewriteReset' as const, label: 'Xóa gõ lại khi sai (Cả câu)', checked: settings.strictRewriteReset},
               ].map((item) => (
                 <label
                   key={item.key}
@@ -1764,14 +1383,11 @@ export function StudyStage({
                     type="checkbox"
                     checked={item.checked}
                     onChange={(e) => onUpdateSettings({[item.key]: e.target.checked})}
-                    className="h-4 w-4 rounded border-line-strong text-accent accent-accent"
+                    className="h-4 w-4 accent-accent"
                   />
                 </label>
               ))}
             </div>
-            <p className="mt-3 border-t border-line pt-3 text-[11px] leading-relaxed text-ink-subtle">
-              Phím tắt: Alt+L nghe lại · Alt+H gợi ý · Enter kiểm tra
-            </p>
           </section>
         </aside>
       </div>

@@ -11,10 +11,9 @@ interface MistakesViewProps {
 }
 
 const MODE_LABEL: Record<StudyMode, string> = {
-  char: 'Ký tự',
   word: 'Từng từ',
   cloze: 'Điền từ',
-  rewrite: 'Viết lại',
+  rewrite: 'Cả câu',
 };
 
 export function MistakesView({
