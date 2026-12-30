@@ -1,5 +1,5 @@
 import {useState} from 'react';
-import {ArrowRight, Pencil, Plus, Trash2, Volume2} from 'lucide-react';
+import {ArrowRight, Pencil, Plus, RefreshCw, Trash2, Volume2} from 'lucide-react';
 import type {Lesson, SentenceMastery} from '../types';
 import {formatRelativeDate, speakEnglish} from '../utils/text';
 
@@ -24,6 +24,27 @@ export function LibraryView({
 }: LibraryViewProps) {
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [expandedVocabId, setExpandedVocabId] = useState<string | null>(null);
+  const [isCheckingUpdate, setIsCheckingUpdate] = useState(false);
+
+  async function handleForceUpdate() {
+    setIsCheckingUpdate(true);
+    try {
+      if ('serviceWorker' in navigator) {
+        const reg = await navigator.serviceWorker.getRegistration();
+        if (reg) {
+          await reg.update();
+        }
+      }
+      if ('caches' in window) {
+        const keys = await caches.keys();
+        await Promise.all(keys.map((k) => caches.delete(k)));
+      }
+    } catch {
+      // ignore
+    } finally {
+      window.location.reload();
+    }
+  }
 
   function getLessonStats(lesson: Lesson) {
     let stagesDone = 0;
@@ -51,14 +72,25 @@ export function LibraryView({
             Tất cả bài học và tiến độ gõ nhớ được lưu tự động ngay trên trình duyệt của bạn.
           </p>
         </div>
-        <button
-          type="button"
-          onClick={onOpenImport}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-white hover:bg-accent-hover whitespace-nowrap shrink-0"
-        >
-          <Plus className="h-4 w-4" />
-          Thêm đoạn mới
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={handleForceUpdate}
+            disabled={isCheckingUpdate}
+            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-line bg-surface px-3.5 py-2 text-xs font-medium text-ink-muted hover:bg-surface-subtle hover:text-ink disabled:opacity-60 whitespace-nowrap shrink-0"
+          >
+            <RefreshCw className={`h-3.5 w-3.5 ${isCheckingUpdate ? 'animate-spin' : ''}`} />
+            Cập nhật app
+          </button>
+          <button
+            type="button"
+            onClick={onOpenImport}
+            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-white hover:bg-accent-hover whitespace-nowrap shrink-0"
+          >
+            <Plus className="h-4 w-4" />
+            Thêm đoạn mới
+          </button>
+        </div>
       </div>
 
       <div className="mt-6 grid gap-4 md:grid-cols-2">

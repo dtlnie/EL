@@ -2,6 +2,113 @@ import type {Lesson} from '../types';
 
 export const SEED_LESSONS: Lesson[] = [
   {
+    id: 'lesson_asean_poster',
+    title: 'Đề xuất Sự kiện Làm Áp phích ASEAN',
+    description:
+      'Bài đề xuất sự kiện giao lưu học sinh ASEAN gồm 4 phần: Mở đầu, Chi tiết, Mục tiêu & lợi ích, Kết luận.',
+    createdAt: 1735530000000,
+    isBuiltin: true,
+    sentences: [
+      {
+        id: 'ap_1',
+        english:
+          'We would like to propose an "ASEAN Poster Making Event" to welcome a group of students from ASEAN countries who are coming to visit our school next month.',
+        vietnamese:
+          'Mở đầu: Chúng em xin đề xuất "Sự kiện Làm Áp phích ASEAN" nhằm chào đón đoàn học sinh từ các nước ASEAN đến thăm trường chúng ta vào tháng tới.',
+        glosses: [
+          {phrase: 'would like to propose', meaning: 'xin đề xuất'},
+          {phrase: 'Poster Making Event', meaning: 'sự kiện làm áp phích'},
+          {phrase: 'to welcome', meaning: 'để chào đón'},
+          {phrase: 'a group of students', meaning: 'một đoàn học sinh'},
+          {phrase: 'ASEAN countries', meaning: 'các nước ASEAN'},
+          {phrase: 'coming to visit', meaning: 'sắp đến thăm'},
+          {phrase: 'next month', meaning: 'tháng tới'},
+        ],
+      },
+      {
+        id: 'ap_2',
+        english:
+          'The event will take place in the school hall and last for one day, from 8:00 a.m. to 4:00 p.m.',
+        vietnamese:
+          'Chi tiết: Sự kiện sẽ diễn ra tại hội trường nhà trường và kéo dài trong một ngày, từ 8:00 sáng đến 4:00 chiều.',
+        glosses: [
+          {phrase: 'take place', meaning: 'diễn ra'},
+          {phrase: 'school hall', meaning: 'hội trường trường'},
+          {phrase: 'last for one day', meaning: 'kéo dài một ngày'},
+          {phrase: 'from 8:00 a.m.', meaning: 'từ 8 giờ sáng'},
+          {phrase: 'to 4:00 p.m.', meaning: 'đến 4 giờ chiều'},
+        ],
+      },
+      {
+        id: 'ap_3',
+        english:
+          'Grade 11 students and our visitors will take part in training workshops on poster design, attend presentations on current issues in ASEAN, and join a poster-making competition.',
+        vietnamese:
+          'Học sinh khối 11 và các bạn khách mời sẽ tham gia hội thảo tập huấn thiết kế áp phích, dự các buổi thuyết trình về những vấn đề thời sự ở ASEAN và tham gia cuộc thi làm áp phích.',
+        glosses: [
+          {phrase: 'Grade 11 students', meaning: 'học sinh khối 11'},
+          {phrase: 'visitors', meaning: 'khách mời'},
+          {phrase: 'take part in', meaning: 'tham gia vào'},
+          {phrase: 'training workshops', meaning: 'hội thảo tập huấn'},
+          {phrase: 'poster design', meaning: 'thiết kế áp phích'},
+          {phrase: 'attend presentations', meaning: 'dự thuyết trình'},
+          {phrase: 'current issues', meaning: 'vấn đề hiện tại'},
+          {phrase: 'competition', meaning: 'cuộc thi'},
+        ],
+      },
+      {
+        id: 'ap_4',
+        english:
+          'The event will help young people from ASEAN countries meet, share ideas, and build a stronger community.',
+        vietnamese:
+          'Mục tiêu & lợi ích: Sự kiện sẽ giúp giới trẻ từ các nước ASEAN gặp gỡ, chia sẻ ý tưởng và xây dựng một cộng đồng vững mạnh hơn.',
+        glosses: [
+          {phrase: 'young people', meaning: 'giới trẻ'},
+          {phrase: 'meet', meaning: 'gặp gỡ'},
+          {phrase: 'share ideas', meaning: 'chia sẻ ý tưởng'},
+          {phrase: 'build', meaning: 'xây dựng'},
+          {phrase: 'stronger community', meaning: 'cộng đồng vững mạnh hơn'},
+        ],
+      },
+      {
+        id: 'ap_5',
+        english:
+          "It will also develop students' teamwork skills and promote shared values among participants.",
+        vietnamese:
+          'Sự kiện cũng sẽ phát triển kỹ năng làm việc nhóm cho học sinh và thúc đẩy các giá trị chung giữa những người tham gia.',
+        glosses: [
+          {phrase: 'develop', meaning: 'phát triển'},
+          {phrase: 'teamwork skills', meaning: 'kỹ năng làm việc nhóm'},
+          {phrase: 'promote', meaning: 'thúc đẩy'},
+          {phrase: 'shared values', meaning: 'giá trị chung'},
+          {phrase: 'among participants', meaning: 'giữa người tham gia'},
+        ],
+      },
+      {
+        id: 'ap_6',
+        english:
+          'We sincerely hope you will consider our proposal, as we believe it will be a meaningful and unforgettable experience for everyone.',
+        vietnamese:
+          'Kết luận: Chúng em chân thành mong thầy/cô xem xét đề xuất này, vì chúng em tin đây sẽ là trải nghiệm ý nghĩa và khó quên đối với tất cả mọi người.',
+        glosses: [
+          {phrase: 'sincerely hope', meaning: 'chân thành mong rằng'},
+          {phrase: 'consider our proposal', meaning: 'xem xét đề xuất'},
+          {phrase: 'as we believe', meaning: 'vì chúng em tin'},
+          {phrase: 'meaningful', meaning: 'ý nghĩa'},
+          {phrase: 'unforgettable experience', meaning: 'trải nghiệm khó quên'},
+        ],
+      },
+    ],
+    vocabulary: [
+      {term: 'propose an event', meaning: 'đề xuất một sự kiện', note: 'Cấu trúc bài viết đề xuất'},
+      {term: 'take place in', meaning: 'diễn ra tại', note: 'Bằng happen in, dùng trang trọng hơn'},
+      {term: 'take part in', meaning: 'tham gia vào', note: 'Bằng participate in / join'},
+      {term: 'current issues', meaning: 'những vấn đề thời sự hiện tại', note: 'Cụm danh từ hay dùng'},
+      {term: 'promote shared values', meaning: 'thúc đẩy các giá trị chung', note: 'Collocation ăn điểm'},
+      {term: 'unforgettable experience', meaning: 'trải nghiệm khó quên', note: 'unforgettable (adj): không thể quên'},
+    ],
+  },
+  {
     id: 'lesson_screen_time',
     title: 'Thiết bị kỹ thuật số và thanh thiếu niên',
     description:

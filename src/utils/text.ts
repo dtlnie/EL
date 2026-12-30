@@ -1,7 +1,7 @@
 import type {GroupMode, SentencePair} from '../types';
 
 const ABBREVIATIONS = new Set([
-  'mr', 'mrs', 'ms', 'dr', 'prof', 'sr', 'jr', 'st', 'vs', 'etc', 'eg', 'ie', 'no', 'vol', 'inc', 'ltd', 'co', 'approx',
+  'mr', 'mrs', 'ms', 'dr', 'prof', 'sr', 'jr', 'st', 'vs', 'etc', 'eg', 'ie', 'no', 'vol', 'inc', 'ltd', 'co', 'approx', 'am', 'pm',
 ]);
 
 export function makeId(prefix = 'id'): string {
@@ -83,7 +83,15 @@ export function getWordDiff(target: string, typed: string): WordDiffItem[] {
  * ellipsis, line breaks, and optional grouping modes.
  */
 export function smartSplitText(raw: string, groupMode: GroupMode = 'sentence'): string[] {
-  const text = normalizeQuotes(raw).replace(/\r\n/g, '\n').trim();
+  const text = normalizeQuotes(raw)
+    .replace(/\r\n/g, '\n')
+    // Separate stuck headings pasted from Word/PDF (e.g. "IntroductionWe" -> "Introduction\n\nWe")
+    .replace(/\b(Introduction|Conclusion|Overview|Summary|Body|Details about the event|Goals and benefits)([A-Z])/g, '$1\n\n$2')
+    .replace(/([a-z])([A-Z][a-z])/g, (full, prev, next) =>
+      // Avoid splitting acronyms or names like McDonald, iPhone
+      prev === 'i' || prev === 'e' ? full : `${prev}\n\n${next}`,
+    )
+    .trim();
   if (!text) return [];
 
   // Normalize line breaks inside paragraphs while respecting blank-line paragraph breaks.
@@ -120,8 +128,11 @@ export function smartSplitText(raw: string, groupMode: GroupMode = 'sentence'): 
           continue; // decimal like 3.5 or URL
         }
 
-        // Check abbreviation before period
+        // Check abbreviation before period (including a.m. / p.m.)
         if (ch === '.') {
+          if (/(?:^|\s)[ap]\.m\.["')]*$/i.test(buffer)) {
+            continue;
+          }
           const matchWord = buffer.match(/([A-Za-z]+)\.["')]*$/);
           if (matchWord) {
             const word = matchWord[1].toLowerCase();

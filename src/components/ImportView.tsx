@@ -69,6 +69,8 @@ export function ImportView({initialLesson, onSaveAndStudy, onCancelEdit}: Import
     }
 
     setIsSplittingAI(true);
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), 90000);
     try {
       const resp = await fetch('/api/split-translate', {
         method: 'POST',
@@ -78,10 +80,15 @@ export function ImportView({initialLesson, onSaveAndStudy, onCancelEdit}: Import
           vietnameseText: vietnameseRaw,
           groupMode,
         }),
+        signal: controller.signal,
       });
-      const data = await resp.json();
-      if (!resp.ok) {
-        setErrorMsg(data.error || 'Không thể tách và dịch tự động lúc này.');
+      const contentType = resp.headers.get('content-type') || '';
+      const data = contentType.includes('application/json') ? await resp.json() : null;
+      if (!resp.ok || !data) {
+        setErrorMsg(
+          data?.error ||
+            'Máy chủ dịch tạm thời chưa phản hồi. Bạn bấm "Tách nhanh tại máy" để chia câu ngay không cần mạng.',
+        );
         return;
       }
 
@@ -105,11 +112,15 @@ export function ImportView({initialLesson, onSaveAndStudy, onCancelEdit}: Import
           data.vocabulary?.length ? ` và trích xuất ${data.vocabulary.length} cụm từ vựng.` : '.'
         }`,
       );
-    } catch {
+    } catch (err) {
+      const isTimeout = err instanceof DOMException && err.name === 'AbortError';
       setErrorMsg(
-        'Mất kết nối tới máy chủ dịch. Bạn vẫn có thể bấm "Tách nhanh tại máy" để học ngay.',
+        isTimeout
+          ? 'Yêu cầu dịch hơi lâu do mạng chậm. Bạn có thể bấm "Tách nhanh tại máy" để chia câu tức thì.'
+          : 'Không kết nối được máy chủ dịch (kiểm tra mạng hoặc dùng "Tách nhanh tại máy" để học ngoại tuyến).',
       );
     } finally {
+      window.clearTimeout(timeoutId);
       setIsSplittingAI(false);
     }
   }

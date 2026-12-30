@@ -60,12 +60,12 @@ app.post('/api/split-translate', async (req, res) => {
 
   try {
     const interaction = await ai.interactions.create({
-      model: 'gemini-helium',
+      model: 'gemini-3.5-flash-lite',
       system_instruction:
         'You are an expert English-Vietnamese language teacher. Segment English passages cleanly without dropping or hallucinating sentences. Keep English text faithful to the input (fix only missing spacing or broken line wraps). Provide accurate, natural, idiomatic Vietnamese translations suitable for memorizing the English structure. For each sentence, also return short Vietnamese glosses (1-4 words) for key words and meaningful phrases so they can be shown faintly above the English words. Return strictly valid JSON matching the schema.',
       input: userPrompt,
       store: false,
-      generation_config: {thinking_level: 'low'},
+      generation_config: {thinking_level: 'minimal'},
       response_format: {
         type: 'text',
         mime_type: 'application/json',
@@ -224,12 +224,12 @@ app.post('/api/explain-sentence', async (req, res) => {
 
   try {
     const interaction = await ai.interactions.create({
-      model: 'gemini-helium',
+      model: 'gemini-3.5-flash-lite',
       system_instruction:
         'You are a concise Vietnamese English tutor. Break down the given English sentence into memorable grammar chunks, highlight tricky spelling or collocations, and give one short memorization tip in Vietnamese.',
       input: `Sentence: "${english.trim()}"\nVietnamese meaning: "${typeof vietnamese === 'string' ? vietnamese.trim() : ''}"`,
       store: false,
-      generation_config: {thinking_level: 'low'},
+      generation_config: {thinking_level: 'minimal'},
       response_format: {
         type: 'text',
         mime_type: 'application/json',

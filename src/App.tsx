@@ -50,8 +50,8 @@ export default function App() {
   const [lessons, setLessons] = useState<Lesson[]>(() => {
     const saved = readStorage<Lesson[]>(STORAGE_KEYS.lessons, []);
     if (!Array.isArray(saved) || saved.length === 0) return SEED_LESSONS;
-    // Upgrade built-in seed lessons so newly added glosses appear even for returning users
-    return saved.map((l) => {
+    // Upgrade existing built-in lessons AND prepend any newly added built-in lessons (e.g. ASEAN Poster Event)
+    const updatedSaved = saved.map((l) => {
       if (!l.isBuiltin) return l;
       const freshSeed = SEED_LESSONS.find((s) => s.id === l.id);
       if (!freshSeed) return l;
@@ -60,6 +60,10 @@ export default function App() {
         lastStudiedAt: l.lastStudiedAt,
       };
     });
+    const missingSeeds = SEED_LESSONS.filter(
+      (seed) => !updatedSaved.some((existing) => existing.id === seed.id),
+    );
+    return [...missingSeeds, ...updatedSaved];
   });
 
   const [activeLessonId, setActiveLessonId] = useState<string>(() => {
@@ -85,6 +89,20 @@ export default function App() {
   const [editingLesson, setEditingLesson] = useState<Lesson | null>(null);
   const [reviewLesson, setReviewLesson] = useState<Lesson | null>(null);
   const [initialSentenceId, setInitialSentenceId] = useState<string | null>(null);
+  const [updateReady, setUpdateReady] = useState(false);
+
+  useEffect(() => {
+    const onUpdateAvailable = () => setUpdateReady(true);
+    window.addEventListener('pwa-update-available', onUpdateAvailable);
+    return () => window.removeEventListener('pwa-update-available', onUpdateAvailable);
+  }, []);
+
+  const handleApplyUpdate = useCallback(() => {
+    window.dispatchEvent(new CustomEvent('pwa-apply-update'));
+    window.setTimeout(() => {
+      window.location.reload();
+    }, 300);
+  }, []);
 
   // Debounced localStorage writes so typing stays strictly at 120fps without main-thread JSON stalls
   const saveTimerRef = useRef<number | null>(null);
@@ -369,6 +387,22 @@ export default function App() {
       </header>
 
       <main className="pb-20 md:pb-10">
+        {updateReady && (
+          <div className="mx-auto max-w-6xl px-4 pt-3 sm:px-6">
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-accent/25 bg-accent-soft px-4 py-2.5 text-sm">
+              <span className="font-medium text-ink">
+                Đã có phiên bản mới với bài học và cải tiến mới nhất.
+              </span>
+              <button
+                type="button"
+                onClick={handleApplyUpdate}
+                className="min-h-[34px] rounded-lg bg-accent px-3.5 py-1 text-xs font-semibold text-white hover:bg-accent-hover whitespace-nowrap shrink-0"
+              >
+                Cập nhật ngay
+              </button>
+            </div>
+          </div>
+        )}
         {view === 'study' && activeLesson && (
           <StudyStage
             lesson={reviewLesson ?? activeLesson}
